@@ -1,0 +1,94 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+
+import '../api/repository.dart';
+
+/// Background / terminated-state message handler. Must be a top-level function
+/// annotated so it survives tree-shaking. Notification-type messages are shown
+/// by the OS automatically; this exists so data-only messages don't crash.
+@pragma('vm:entry-point')
+Future<void> firebaseBackgroundHandler(RemoteMessage message) async {}
+
+/// Owns FCM: initializes Firebase, requests permission, and keeps the backend's
+/// device-token record in sync. Resilient to Firebase not being configured yet
+/// (no google-services.json) — everything becomes a no-op instead of crashing.
+class PushService {
+  PushService._();
+  static final PushService instance = PushService._();
+
+  bool _available = false;
+  bool _started = false;
+  String? _token;
+
+  // Single-flight init: main() fires this without awaiting so the first frame
+  // isn't blocked on Firebase; start()/stop() await it before touching FCM.
+  Future<void>? _initFuture;
+
+  FirebaseMessaging get _fm => FirebaseMessaging.instance;
+
+  /// Call once at app start (before login). Safe to call without Firebase
+  /// config, and safe to call without awaiting — later calls join the same run.
+  Future<void> init() => _initFuture ??= _doInit();
+
+  Future<void> _doInit() async {
+    try {
+      await Firebase.initializeApp();
+      FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
+      // Foreground messages don't raise a system notification automatically;
+      // the in-app feed already carries the content, so we just log here.
+      FirebaseMessaging.onMessage.listen((m) {
+        debugPrint('FCM foreground: ${m.notification?.title}');
+      });
+      _fm.onTokenRefresh.listen((t) {
+        _token = t;
+        if (_started) _register(t);
+      });
+      _available = true;
+    } catch (e) {
+      // No google-services.json / Firebase not set up: push stays inactive.
+      debugPrint('Firebase not configured — push disabled: $e');
+      _available = false;
+    }
+  }
+
+  /// Call after the user signs in: request permission, fetch + register token.
+  Future<void> start() async {
+    await init(); // no-op if already initialized; joins the in-flight init
+    if (!_available) return;
+    _started = true;
+    try {
+      await _fm.requestPermission(); // Android 13+ shows the runtime prompt.
+      final token = await _fm.getToken();
+      if (token != null) {
+        _token = token;
+        await _register(token);
+      }
+    } catch (e) {
+      debugPrint('PushService.start failed: $e');
+    }
+  }
+
+  /// Call on logout: unregister this device so it stops receiving pushes.
+  /// Must run before tokens are cleared (the endpoint needs auth).
+  Future<void> stop() async {
+    _started = false;
+    await init();
+    if (!_available) return;
+    final token = _token;
+    if (token != null) {
+      try {
+        await Repository.instance.unregisterDevice(token);
+      } catch (_) {}
+    }
+    _token = null;
+  }
+
+  Future<void> _register(String token) async {
+    try {
+      await Repository.instance.registerDevice(token, 'android');
+    } catch (e) {
+      debugPrint('device token register failed: $e');
+    }
+  }
+}

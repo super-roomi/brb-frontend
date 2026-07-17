@@ -1,0 +1,92 @@
+import 'package:flutter/foundation.dart';
+
+import '../api/api_client.dart';
+import '../api/models.dart';
+import '../api/repository.dart';
+import '../services/push_service.dart';
+
+enum AuthStatus { restoring, signedOut, signedIn }
+
+class AuthController extends ChangeNotifier {
+  final Repository _repo = Repository.instance;
+
+  AuthStatus status = AuthStatus.restoring;
+  UserProfile? user;
+  // Non-null when the signed-in phone also belongs to a barber.
+  BarberProfile? barber;
+  bool get isBarber => barber != null;
+
+  AuthController() {
+    ApiClient.instance.onSessionExpired = _handleSessionExpired;
+    _restore();
+  }
+
+  Future<void> _refreshBarber() async {
+    try {
+      barber = await _repo.barberMe();
+    } catch (_) {
+      barber = null;
+    }
+    notifyListeners();
+  }
+
+  Future<void> _restore() async {
+    try {
+      await ApiClient.instance.loadTokens();
+    } catch (_) {
+      // Secure storage unavailable (fresh simulator, missing entitlement):
+      // treat as signed out rather than hanging on the splash spinner.
+      status = AuthStatus.signedOut;
+      notifyListeners();
+      return;
+    }
+    if (!ApiClient.instance.hasSession) {
+      status = AuthStatus.signedOut;
+      notifyListeners();
+      return;
+    }
+    try {
+      user = await _repo.me();
+      status = AuthStatus.signedIn;
+      PushService.instance.start();
+      await _refreshBarber();
+    } on ApiException {
+      status = AuthStatus.signedOut;
+    } catch (_) {
+      // Offline with stored tokens: let the user in; API calls surface errors.
+      status = ApiClient.instance.hasSession ? AuthStatus.signedIn : AuthStatus.signedOut;
+    }
+    notifyListeners();
+  }
+
+  void signedIn(UserProfile profile) {
+    user = profile;
+    status = AuthStatus.signedIn;
+    notifyListeners();
+    PushService.instance.start();
+    _refreshBarber();
+  }
+
+  Future<void> updateName(String name) async {
+    user = await _repo.updateName(name);
+    notifyListeners();
+  }
+
+  Future<void> signOut() async {
+    // Unregister the device first — the endpoint needs the session that logout
+    // is about to clear.
+    await PushService.instance.stop();
+    await _repo.logout();
+    user = null;
+    barber = null;
+    status = AuthStatus.signedOut;
+    notifyListeners();
+  }
+
+  void _handleSessionExpired() {
+    user = null;
+    barber = null;
+    status = AuthStatus.signedOut;
+    notifyListeners();
+  }
+}

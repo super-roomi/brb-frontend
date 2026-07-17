@@ -1,0 +1,392 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Central Kurdish (`ckb`).
+class AppLocalizationsCkb extends AppLocalizations {
+  AppLocalizationsCkb([String locale = 'ckb']) : super(locale);
+
+  @override
+  String get appName => 'Maqast';
+
+  @override
+  String get actionCancel => 'پاشگەزبوونەوە';
+
+  @override
+  String get actionSave => 'پاشەکەوت';
+
+  @override
+  String get actionDone => 'تەواو';
+
+  @override
+  String get actionTryAgain => 'دووبارە هەوڵبدەوە';
+
+  @override
+  String get navHome => 'سەرەکی';
+
+  @override
+  String get navBookings => 'حیجزەکانم';
+
+  @override
+  String get navProfile => 'پرۆفایل';
+
+  @override
+  String get loginTagline => 'کورسیەکەت\nچاوەڕێتە.';
+
+  @override
+  String get loginSubtitle =>
+      'لە چەند چرکەیەکدا لەگەڵ باشترین سەرتاشەکانی شار حیجز بکە. بە هەژماری Google بچۆ ژوورەوە.';
+
+  @override
+  String get continueWithGoogle => 'بەردەوامبوون بە Google';
+
+  @override
+  String get signingIn => 'چوونەژوورەوە…';
+
+  @override
+  String get testLoginButton => 'چوونەژوورەوەی تاقیکاری (گەشەپێدەر)';
+
+  @override
+  String get googleSignInFailed =>
+      'چوونەژوورەوە بە Google سەرکەوتوو نەبوو. دووبارە هەوڵبدەوە.';
+
+  @override
+  String get googleSignInHelp =>
+      'هەژماری Googleەکەت تەنیا بۆ چوونەژوورەوە بەکاردەهێنین.';
+
+  @override
+  String get serverUnreachable =>
+      'نەتوانرا پەیوەندی بە ڕاژە بکرێت. پەیوەندیەکەت بپشکنە.';
+
+  @override
+  String get findYourBarber => 'سەرتاشە\nپیشەیەکەت بدۆزەوە';
+
+  @override
+  String get searchHint => 'بە ناوی دووکان بگەڕێ…';
+
+  @override
+  String get allCities => 'هەموو شارەکان';
+
+  @override
+  String get curatedForYou => 'هەڵبژێردراو بۆ تۆ';
+
+  @override
+  String get noShopsFound =>
+      'هیچ سەرتاشخانەیەک نەدۆزرایەوە. شارێکی تر یان وشەیەکی تر تاقی بکەوە.';
+
+  @override
+  String get aboutShop => 'دەربارەی دووکان';
+
+  @override
+  String get openingHours => 'کاتی کارکردن';
+
+  @override
+  String get closed => 'داخراوە';
+
+  @override
+  String get servicesLabel => 'خزمەتگوزاریەکان';
+
+  @override
+  String get barbersLabel => 'سەرتاشەکان';
+
+  @override
+  String get followUs => 'فۆڵۆومان بکە';
+
+  @override
+  String get locationLabel => 'شوێن';
+
+  @override
+  String get openInMaps => 'لە نەخشەدا بیکەوە';
+
+  @override
+  String get reviewsLabel => 'هەڵسەنگاندنەکان';
+
+  @override
+  String get writeReview => 'هەڵسەنگاندنێک بنووسە';
+
+  @override
+  String get noReviews =>
+      'هێشتا هیچ هەڵسەنگاندنێک نیە — دوای سەردانەکەت یەکەم کەس بە.';
+
+  @override
+  String get bookNow => 'ئێستا حیجز بکە';
+
+  @override
+  String get featured => 'تایبەت';
+
+  @override
+  String get ratingNew => 'نوێ';
+
+  @override
+  String get bookAppointment => 'حیجزکردنی کات';
+
+  @override
+  String get selectService => 'خزمەتگوزاری هەڵبژێرە';
+
+  @override
+  String get selectBarber => 'سەرتاش هەڵبژێرە';
+
+  @override
+  String get anyAvailable => 'هەر سەرتاشێکی بەردەست';
+
+  @override
+  String get anyBarberSub => 'یەکەم کاتی بەردەست';
+
+  @override
+  String get selectDate => 'بەروار هەڵبژێرە';
+
+  @override
+  String get selectTime => 'کات هەڵبژێرە';
+
+  @override
+  String get noFreeSlots =>
+      'هیچ کاتێکی بەردەست نیە لەم ڕۆژە — بەروارێکی تر تاقی بکەوە.';
+
+  @override
+  String get pickTime => 'کاتێک هەڵبژێرە';
+
+  @override
+  String confirmAt(Object time) {
+    return 'پشتڕاستکردنەوە · $time';
+  }
+
+  @override
+  String get booking => 'حیجز دەکرێت…';
+
+  @override
+  String get booked => 'حیجز کرا!';
+
+  @override
+  String minutesShort(Object count) {
+    return '$count خولەک';
+  }
+
+  @override
+  String withBarber(Object name) {
+    return 'لەگەڵ $name';
+  }
+
+  @override
+  String get myBookings => 'حیجزەکانم';
+
+  @override
+  String get upcoming => 'داهاتوو';
+
+  @override
+  String get history => 'پێشوو';
+
+  @override
+  String get noUpcoming =>
+      'هیچ کاتێکی داهاتوو نیە.\nسەرتاشخانەیەک بدۆزەوە و حیجزی داهاتووت بکە.';
+
+  @override
+  String get noHistory => 'هێشتا هیچ کاتێکی پێشوو نیە.';
+
+  @override
+  String get cancelBooking => 'حیجزەکە هەڵبوەشێنرێتەوە؟';
+
+  @override
+  String cancelBookingBody(Object service, Object shop, Object time) {
+    return '$service لە $shop، $time.';
+  }
+
+  @override
+  String get keepIt => 'بیهێڵەوە';
+
+  @override
+  String get cancelBookingConfirm => 'هەڵوەشاندنەوەی حیجز';
+
+  @override
+  String get statusConfirmed => 'پشتڕاستکراوە';
+
+  @override
+  String get statusCompleted => 'تەواوبووە';
+
+  @override
+  String get statusCancelled => 'هەڵوەشێنراوەتەوە';
+
+  @override
+  String get statusPending => 'چاوەڕوان';
+
+  @override
+  String get statusDeclined => 'ڕەتکراوە';
+
+  @override
+  String get awaitingApproval => 'چاوەڕێی پەسەندکردنی سەرتاشە';
+
+  @override
+  String get notifications => 'ئاگادارکردنەوەکان';
+
+  @override
+  String get noNotifications => 'هێشتا هیچ ئاگادارکردنەوەیەک نیە.';
+
+  @override
+  String get tabToday => 'ئەمڕۆ';
+
+  @override
+  String get tabRequests => 'داواکاریەکان';
+
+  @override
+  String get tabStats => 'ئامارەکان';
+
+  @override
+  String get tabCustomers => 'کڕیارەکان';
+
+  @override
+  String get noAppointmentsToday => 'هیچ کاتێک بۆ ئەمڕۆ نیە.';
+
+  @override
+  String get appointmentDone => 'تەواو';
+
+  @override
+  String get autoApprove => 'قبووڵکردنی خۆکاری داواکاریەکان';
+
+  @override
+  String get autoApproveHint => 'داواکاریە نوێیەکان بە خۆکار پشتڕاست دەکرێن.';
+
+  @override
+  String get accept => 'قبووڵکردن';
+
+  @override
+  String get decline => 'ڕەتکردنەوە';
+
+  @override
+  String get noRequests => 'ئێستا هیچ داواکاریەکی چاوەڕوان نیە.';
+
+  @override
+  String visitsCount(Object count) {
+    return '$count سەردان';
+  }
+
+  @override
+  String lastVisit(Object date) {
+    return 'دوایین سەردان $date';
+  }
+
+  @override
+  String get noCustomersYet => 'هێشتا هیچ کڕیارێک نیە.';
+
+  @override
+  String get requestDecided => 'تەواو';
+
+  @override
+  String get writeReviewTitle => 'هەڵسەنگاندنێک بنووسە';
+
+  @override
+  String get reviewGateNote =>
+      'هەڵسەنگاندن بۆ ئەو کڕیارانەیە کە سەردانیان تەواوکردووە.';
+
+  @override
+  String get reviewHint => 'قژبڕین و خزمەتگوزاری و کەشوهەواکە چۆن بوو؟';
+
+  @override
+  String get submitReview => 'ناردنی هەڵسەنگاندن';
+
+  @override
+  String get submitting => 'دەنێردرێت…';
+
+  @override
+  String get reviewTooShort => 'هەندێک دەربارەی سەردانەکەت بۆ ئەوانیتر بنووسە.';
+
+  @override
+  String get profileTitle => 'پرۆفایل';
+
+  @override
+  String get welcome => 'بەخێربێیت';
+
+  @override
+  String get editName => 'دەستکاری ناو';
+
+  @override
+  String get yourName => 'ناوت';
+
+  @override
+  String get signOut => 'چوونەدەرەوە';
+
+  @override
+  String get signOutQuestion => 'بچیتە دەرەوە؟';
+
+  @override
+  String get stay => 'مانەوە';
+
+  @override
+  String get language => 'زمان';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageArabic => 'العربية';
+
+  @override
+  String get languageKurdish => 'کوردی';
+
+  @override
+  String get barberDashboard => 'داشبۆردی سەرتاش';
+
+  @override
+  String get barberArea => 'سەرتاش';
+
+  @override
+  String get openBarberDashboard => 'کردنەوەی داشبۆردی سەرتاش';
+
+  @override
+  String workingAt(Object shop) {
+    return 'کار دەکات لە $shop';
+  }
+
+  @override
+  String get totalCuts => 'کۆی قژبڕینەکان';
+
+  @override
+  String get totalEarnings => 'کۆی داهات';
+
+  @override
+  String get todayBookings => 'ئەمڕۆ';
+
+  @override
+  String get upcomingBookings => 'داهاتوو';
+
+  @override
+  String get recentCuts => 'دوایین قژبڕینەکان';
+
+  @override
+  String get noRecentCuts => 'هێشتا هیچ قژبڕینێک نیە.';
+
+  @override
+  String get weekday0 => 'یەکشەممە';
+
+  @override
+  String get weekday1 => 'دووشەممە';
+
+  @override
+  String get weekday2 => 'سێشەممە';
+
+  @override
+  String get weekday3 => 'چوارشەممە';
+
+  @override
+  String get weekday4 => 'پێنجشەممە';
+
+  @override
+  String get weekday5 => 'هەینی';
+
+  @override
+  String get weekday6 => 'شەممە';
+
+  @override
+  String currencyIqd(Object amount) {
+    return '$amount د.ع';
+  }
+
+  @override
+  String get timeAm => 'بەیانی';
+
+  @override
+  String get timePm => 'دوای نیوەڕۆ';
+
+  @override
+  String get barberOfWeek => 'سەرتاشی هەفتە';
+}
