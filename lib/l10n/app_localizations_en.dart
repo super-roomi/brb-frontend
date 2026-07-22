@@ -52,6 +52,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get googleSignInFailed => 'Google sign-in failed. Try again.';
 
   @override
+  String get appleSignInFailed => 'Apple sign-in failed. Try again.';
+
+  @override
   String get googleSignInHelp =>
       'We only use your Google account to sign you in.';
 
@@ -60,7 +63,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not reach the server. Check your connection.';
 
   @override
-  String get findYourBarber => 'Find your\nmaster barber';
+  String homeGreeting1(Object name) {
+    return 'Welcome back,\n$name';
+  }
+
+  @override
+  String homeGreeting2(Object name) {
+    return 'Looking sharp today,\n$name';
+  }
+
+  @override
+  String homeGreeting3(Object name) {
+    return 'Ready for a fresh\ncut, $name?';
+  }
+
+  @override
+  String homeGreeting4(Object name) {
+    return 'Good to see you,\n$name';
+  }
+
+  @override
+  String homeGreeting5(Object name) {
+    return 'Your chair awaits,\n$name';
+  }
+
+  @override
+  String get homeGreetingGuest => 'friend';
 
   @override
   String get searchHint => 'Search by shop name…';
@@ -310,6 +338,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stay => 'Stay';
 
   @override
+  String get deleteAccount => 'DELETE ACCOUNT';
+
+  @override
+  String get deleteAccountBody =>
+      'This permanently deletes your account, bookings, and reviews. This can\'t be undone.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete';
+
+  @override
+  String get deleteAccountFailed => 'Could not delete your account. Try again.';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get termsOfService => 'Terms of Service';
+
+  @override
   String get language => 'LANGUAGE';
 
   @override
@@ -387,4 +434,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get barberOfWeek => 'Barber of the Week';
+
+  @override
+  String get quickBook => 'Quick booking';
+
+  @override
+  String get quickBookTitle => 'QUICK BOOKING';
+
+  @override
+  String get quickBookSubtitle => 'Nearest shops · free evening times';
+
+  @override
+  String get quickBookNoShops =>
+      'No shops available for quick booking right now.';
+
+  @override
+  String get nearestToYou => 'NEAREST TO YOU';
+
+  @override
+  String get recommendedBadge => 'RECOMMENDED';
+
+  @override
+  String get locationOffBanner =>
+      'Location is off — showing top shops instead of the nearest.';
+
+  @override
+  String get useMyLocation => 'USE MY LOCATION';
+
+  @override
+  String distanceKm(Object km) {
+    return '$km km';
+  }
+
+  @override
+  String distanceM(Object m) {
+    return '$m m';
+  }
+
+  @override
+  String get dayToday => 'Today';
+
+  @override
+  String get dayTomorrow => 'Tomorrow';
+
+  @override
+  String get dayAfterTomorrow => 'After tomorrow';
+
+  @override
+  String get eveningTimes => 'TIME · AFTER 5 PM';
+
+  @override
+  String get noEveningSlots =>
+      'No free times after 5 PM this day — showing all available times.';
+
+  @override
+  String get showEarlierTimes => 'Show earlier times';
+
+  @override
+  String get hideEarlierTimes => 'Hide earlier times';
 }

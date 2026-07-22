@@ -18,6 +18,18 @@ class Repository {
     return _sessionFrom(data);
   }
 
+  /// Exchanges an Apple identity token (from sign_in_with_apple) for a session.
+  /// [fullName] is only available on the very first authorization — Apple never
+  /// sends it again — so we forward it once and let the backend persist it.
+  Future<({UserProfile user, bool isNewUser})> loginWithApple(
+      String identityToken, {String? fullName}) async {
+    final data = await _api.post('/auth/apple', body: {
+      'identityToken': identityToken,
+      'fullName': ?fullName,
+    });
+    return _sessionFrom(data);
+  }
+
   /// Developer login without Google — the backend only allows this outside
   /// production. Backs the test-login button on the login screen.
   Future<({UserProfile user, bool isNewUser})> testLogin() async {
@@ -40,6 +52,13 @@ class Repository {
   Future<UserProfile> me() async {
     final data = await _api.get('/auth/me');
     return UserProfile.fromJson(data['user'] as Map<String, dynamic>);
+  }
+
+  /// Permanently deletes the signed-in user's account and all their data,
+  /// then clears the local session. Backs the in-app "Delete account" action.
+  Future<void> deleteAccount() async {
+    await _api.delete('/auth/me');
+    await _api.clearTokens();
   }
 
   Future<UserProfile> updateName(String name) async {
@@ -67,10 +86,12 @@ class Repository {
     return list;
   }
 
-  Future<List<ShopSummary>> shops({String? cityId, String? search}) async {
+  Future<List<ShopSummary>> shops({String? cityId, String? search, int? pageSize}) async {
     final data = await _api.get('/shops', query: {
       'cityId': ?cityId,
       if (search != null && search.isNotEmpty) 'search': search,
+      // Quick booking scans a wider page to find the nearest shops.
+      if (pageSize != null) 'pageSize': '$pageSize',
     });
     return (data['shops'] as List)
         .map((s) => ShopSummary.fromJson(s as Map<String, dynamic>))

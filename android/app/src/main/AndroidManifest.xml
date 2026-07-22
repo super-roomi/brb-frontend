@@ -5,6 +5,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Required for the runtime notification prompt on Android 13+ (FCM). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Quick booking sorts shops by distance to the user. Coarse accuracy is
+         plenty for "nearest barbershop"; FINE is declared so devices that only
+         offer precise location still grant the prompt. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <application
         android:label="Maqast"
         android:name="${applicationName}"

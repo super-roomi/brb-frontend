@@ -184,6 +184,12 @@ abstract class AppLocalizations {
   /// **'Google sign-in failed. Try again.'**
   String get googleSignInFailed;
 
+  /// No description provided for @appleSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple sign-in failed. Try again.'**
+  String get appleSignInFailed;
+
   /// No description provided for @googleSignInHelp.
   ///
   /// In en, this message translates to:
@@ -196,11 +202,41 @@ abstract class AppLocalizations {
   /// **'Could not reach the server. Check your connection.'**
   String get serverUnreachable;
 
-  /// No description provided for @findYourBarber.
+  /// No description provided for @homeGreeting1.
   ///
   /// In en, this message translates to:
-  /// **'Find your\nmaster barber'**
-  String get findYourBarber;
+  /// **'Welcome back,\n{name}'**
+  String homeGreeting1(Object name);
+
+  /// No description provided for @homeGreeting2.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking sharp today,\n{name}'**
+  String homeGreeting2(Object name);
+
+  /// No description provided for @homeGreeting3.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready for a fresh\ncut, {name}?'**
+  String homeGreeting3(Object name);
+
+  /// No description provided for @homeGreeting4.
+  ///
+  /// In en, this message translates to:
+  /// **'Good to see you,\n{name}'**
+  String homeGreeting4(Object name);
+
+  /// No description provided for @homeGreeting5.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chair awaits,\n{name}'**
+  String homeGreeting5(Object name);
+
+  /// No description provided for @homeGreetingGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'friend'**
+  String get homeGreetingGuest;
 
   /// No description provided for @searchHint.
   ///
@@ -664,6 +700,42 @@ abstract class AppLocalizations {
   /// **'Stay'**
   String get stay;
 
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE ACCOUNT'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your account, bookings, and reviews. This can\'t be undone.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete your account. Try again.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @termsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get termsOfService;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
@@ -813,6 +885,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Barber of the Week'**
   String get barberOfWeek;
+
+  /// No description provided for @quickBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick booking'**
+  String get quickBook;
+
+  /// No description provided for @quickBookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'QUICK BOOKING'**
+  String get quickBookTitle;
+
+  /// No description provided for @quickBookSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest shops · free evening times'**
+  String get quickBookSubtitle;
+
+  /// No description provided for @quickBookNoShops.
+  ///
+  /// In en, this message translates to:
+  /// **'No shops available for quick booking right now.'**
+  String get quickBookNoShops;
+
+  /// No description provided for @nearestToYou.
+  ///
+  /// In en, this message translates to:
+  /// **'NEAREST TO YOU'**
+  String get nearestToYou;
+
+  /// No description provided for @recommendedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'RECOMMENDED'**
+  String get recommendedBadge;
+
+  /// No description provided for @locationOffBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off — showing top shops instead of the nearest.'**
+  String get locationOffBanner;
+
+  /// No description provided for @useMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'USE MY LOCATION'**
+  String get useMyLocation;
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String distanceKm(Object km);
+
+  /// No description provided for @distanceM.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} m'**
+  String distanceM(Object m);
+
+  /// No description provided for @dayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dayToday;
+
+  /// No description provided for @dayTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get dayTomorrow;
+
+  /// No description provided for @dayAfterTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'After tomorrow'**
+  String get dayAfterTomorrow;
+
+  /// No description provided for @eveningTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'TIME · AFTER 5 PM'**
+  String get eveningTimes;
+
+  /// No description provided for @noEveningSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'No free times after 5 PM this day — showing all available times.'**
+  String get noEveningSlots;
+
+  /// No description provided for @showEarlierTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show earlier times'**
+  String get showEarlierTimes;
+
+  /// No description provided for @hideEarlierTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide earlier times'**
+  String get hideEarlierTimes;
 }
 
 class _AppLocalizationsDelegate

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../state/refresh.dart';
 import '../widgets/adaptive.dart';
+import '../widgets/app_bottom_nav.dart';
 import 'home_screen.dart';
 import 'my_bookings_screen.dart';
 import 'profile_screen.dart';
@@ -20,8 +21,12 @@ class _ShellState extends State<Shell> {
   void _onSelect(int i) {
     setState(() => _index = i);
     // Reload bookings whenever the user opens that tab, so a booking made
-    // moments ago is already there.
-    if (i == 1) notifyBookingsChanged();
+    // moments ago is already there — and clear the golden dot now that the
+    // user is looking at the up-to-date list.
+    if (i == 1) {
+      notifyBookingsChanged();
+      clearBookingsBadge();
+    }
   }
 
   @override
@@ -41,14 +46,17 @@ class _ShellState extends State<Shell> {
         if (!useRail) {
           return Scaffold(
             body: body,
-            bottomNavigationBar: BottomNavigationBar(
-              currentIndex: _index,
-              onTap: _onSelect,
-              items: [
-                BottomNavigationBarItem(icon: const Icon(Icons.home_outlined), activeIcon: const Icon(Icons.home), label: l.navHome),
-                BottomNavigationBarItem(icon: const Icon(Icons.event_note_outlined), activeIcon: const Icon(Icons.event_note), label: l.navBookings),
-                BottomNavigationBarItem(icon: const Icon(Icons.person_outline), activeIcon: const Icon(Icons.person), label: l.navProfile),
-              ],
+            bottomNavigationBar: ValueListenableBuilder<bool>(
+              valueListenable: bookingsBadge,
+              builder: (context, hasBadge, _) => AppBottomNav(
+                currentIndex: _index,
+                onTap: _onSelect,
+                items: [
+                  AppBottomNavItem(icon: Icons.home_outlined, activeIcon: Icons.home, label: l.navHome),
+                  AppBottomNavItem(icon: Icons.event_note_outlined, activeIcon: Icons.event_note, label: l.navBookings, showDot: hasBadge),
+                  AppBottomNavItem(icon: Icons.person_outline, activeIcon: Icons.person, label: l.navProfile),
+                ],
+              ),
             ),
           );
         }

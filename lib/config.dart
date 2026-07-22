@@ -10,14 +10,22 @@ const _prodApiBase = 'https://brb-backend-pqwo.onrender.com/api';
 const _useLocalBackend =
     bool.fromEnvironment('USE_LOCAL_BACKEND', defaultValue: false);
 
+/// Public marketing/legal site. The in-app Privacy Policy and Terms links open
+/// these (App Store guideline 5.1.1 requires the privacy policy to be reachable
+/// from within the app). Netlify serves /privacy and /terms.
+// TODO(domain): confirm this matches the live Netlify/custom domain.
+const websiteBase = 'https://maqast.netlify.app';
+const privacyPolicyUrl = '$websiteBase/privacy';
+const termsUrl = '$websiteBase/terms';
+
 /// Google OAuth WEB client id — the backend verifies ID tokens against it, so
-/// this must match the server's GOOGLE_CLIENT_ID. PLACEHOLDER until real
-/// Google Cloud Console credentials exist; Google sign-in fails against it,
-/// so use the test-login button during development. Override without editing:
+/// this must match the server's GOOGLE_CLIENT_ID. This is the maqast-31549
+/// project's web client (client_type 3 in google-services.json); it's a public
+/// identifier, not a secret. Still overridable for other environments:
 ///   flutter run --dart-define=GOOGLE_SERVER_CLIENT_ID=xxx.apps.googleusercontent.com
 const googleServerClientId = String.fromEnvironment(
   'GOOGLE_SERVER_CLIENT_ID',
-  defaultValue: 'YOUR_WEB_CLIENT_ID.apps.googleusercontent.com',
+  defaultValue: '179315691110-96pe91aoljihtm443gagkpr8u5vtfkmd.apps.googleusercontent.com',
 );
 
 /// Shows the developer test-login button on the login screen. Always on in

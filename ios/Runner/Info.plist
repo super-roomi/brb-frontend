@@ -26,12 +26,29 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!-- Quick booking: sort barbershops by distance to the user. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your location is used to find the barbershops nearest to you for quick booking.</string>
+	<!-- geolocator references the "always" authorization API, so Apple
+	     requires this key too even though the app only uses when-in-use
+	     access (fixes validation warning 90683). -->
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Your location is used to find the barbershops nearest to you for quick booking.</string>
+	<!-- App uses only standard HTTPS/TLS (exempt encryption); declaring this
+	     stops App Store Connect asking the export-compliance question. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<!-- Let FCM wake the app to handle pushes in the background. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<!-- Google Sign-In (google_sign_in_ios). PLACEHOLDERS: replace both values
 	     with the real iOS OAuth client id from Google Cloud Console once it
 	     exists. GIDClientID is the iOS client id; the URL scheme is the SAME id
 	     with its dot-separated parts REVERSED. -->
 	<key>GIDClientID</key>
-	<string>YOUR_IOS_CLIENT_ID.apps.googleusercontent.com</string>
+	<string>179315691110-43nd4ie01i9grqj9uaqtc4kdnik7eobn.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -39,7 +56,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.YOUR_IOS_CLIENT_ID</string>
+				<string>com.googleusercontent.apps.179315691110-43nd4ie01i9grqj9uaqtc4kdnik7eobn</string>
 			</array>
 		</dict>
 	</array>

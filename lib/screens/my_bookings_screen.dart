@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
@@ -9,7 +10,6 @@ import '../l10n_helpers.dart';
 import '../state/refresh.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
-import '../widgets/shop_image.dart';
 import 'notifications_screen.dart';
 
 class MyBookingsScreen extends StatefulWidget {
@@ -191,72 +191,67 @@ class _BookingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
+    final c = _statusColors(reservation.status);
     final cancellable = onCancel != null &&
         (reservation.status == 'CONFIRMED' || reservation.status == 'PENDING');
+
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
+      // IntrinsicHeight lets the colour-coded date panel stretch to the full
+      // height of whatever the content column ends up being.
+      child: IntrinsicHeight(
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.all(Radius.circular(4)),
-              child: SizedBox(
-                width: 64,
-                height: 64,
-                // displayWidth caps the decode at thumbnail size instead of
-                // decoding the full-resolution shop photo.
-                child: ShopImage(url: reservation.shop.imageUrl, displayWidth: 64),
-              ),
-            ),
-            const SizedBox(width: 14),
+            _DatePanel(reservation: reservation, colors: c),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(reservation.shop.name, style: text.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(
-                    reservation.barber != null
-                        ? '${reservation.service.name} · ${l.withBarber(reservation.barber!.name)}'
-                        : reservation.service.name,
-                    style: text.bodyMedium,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    formatShopTime(
-                      reservation.startsAt,
-                      reservation.shop.utcOffsetMinutes,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Status + cost get top billing on one line.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        _StatusPill(status: reservation.status, colors: c),
+                        const SizedBox(width: 8),
+                        const Spacer(),
+                        Text(
+                          money(l, l.localeName, reservation.service.price),
+                          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ],
                     ),
-                    style: text.bodySmall?.copyWith(color: Palette.goldDark),
-                  ),
-                  if (reservation.status == 'PENDING') ...[
-                    const SizedBox(height: 4),
-                    Text(l.awaitingApproval, style: text.bodySmall),
-                  ],
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      _StatusBadge(status: reservation.status),
-                      const Spacer(),
-                      Text(money(l, l.localeName, reservation.service.price), style: text.titleMedium),
+                    const SizedBox(height: 14),
+                    Text(reservation.shop.name, style: text.titleLarge),
+                    if (reservation.barber != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        l.withBarber(reservation.barber!.name),
+                        style: text.bodyMedium?.copyWith(color: Palette.inkSoft),
+                      ),
                     ],
-                  ),
-                  if (cancellable) ...[
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () => onCancel!(reservation),
-                        child: Text(
-                          l.cancelBookingConfirm,
-                          style: const TextStyle(color: Palette.error),
+                    const SizedBox(height: 4),
+                    Text(
+                      reservation.service.name,
+                      style: text.bodyMedium?.copyWith(color: Palette.inkFaint),
+                    ),
+                    if (cancellable) ...[
+                      const SizedBox(height: 12),
+                      const Divider(height: 1),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton.icon(
+                          onPressed: () => onCancel!(reservation),
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                          label: Text(l.cancelBookingConfirm),
+                          style: TextButton.styleFrom(foregroundColor: Palette.error),
                         ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ],
@@ -266,10 +261,67 @@ class _BookingTile extends StatelessWidget {
   }
 }
 
-class _StatusBadge extends StatelessWidget {
-  final String status;
+/// Left-hand colour-coded panel: weekday / day / month / time, stacked.
+class _DatePanel extends StatelessWidget {
+  final Reservation reservation;
+  final _StatusColors colors;
 
-  const _StatusBadge({required this.status});
+  const _DatePanel({required this.reservation, required this.colors});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
+    final loc = intlLocale(l.localeName);
+    final wall = shopWallTime(reservation.startsAt, reservation.shop.utcOffsetMinutes);
+    final weekday = DateFormat('EEE', loc).format(wall).toUpperCase();
+    final day = localizeDigits(DateFormat('d', loc).format(wall), l.localeName);
+    final month = DateFormat('MMM', loc).format(wall).toUpperCase();
+    final time = clockTime(l, l.localeName, wall.hour * 60 + wall.minute);
+
+    return Container(
+      width: 96,
+      color: colors.panelBg,
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            weekday,
+            style: text.labelSmall?.copyWith(color: colors.panelFg, letterSpacing: 1.5),
+          ),
+          Text(
+            day,
+            style: text.displaySmall?.copyWith(
+              color: colors.panelFg,
+              fontWeight: FontWeight.w700,
+              height: 1.05,
+            ),
+          ),
+          Text(
+            month,
+            style: text.labelSmall?.copyWith(color: colors.panelFg, letterSpacing: 1.5),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            time,
+            style: text.bodySmall?.copyWith(
+              color: colors.panelFg,
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  final String status;
+  final _StatusColors colors;
+
+  const _StatusPill({required this.status, required this.colors});
 
   @override
   Widget build(BuildContext context) {
@@ -279,17 +331,10 @@ class _StatusBadge extends StatelessWidget {
       'DECLINED' => l.statusDeclined,
       _ => statusLabel(l, status),
     };
-    final (bg, fg) = switch (status) {
-      'CONFIRMED' => (const Color(0xFFD9EFE2), const Color(0xFF1F6F43)),
-      'COMPLETED' => (Palette.goldSoft, Palette.goldDark),
-      'PENDING' => (const Color(0xFFFDECC8), Palette.goldDark),
-      'DECLINED' => (Palette.error.withValues(alpha: 0.12), Palette.error),
-      _ => (Palette.border, Palette.inkFaint),
-    };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: bg,
+        color: colors.pillBg,
         borderRadius: const BorderRadius.all(Radius.circular(999)),
       ),
       child: Text(
@@ -297,8 +342,66 @@ class _StatusBadge extends StatelessWidget {
         style: Theme.of(context)
             .textTheme
             .labelSmall
-            ?.copyWith(color: fg, letterSpacing: 0.8),
+            ?.copyWith(color: colors.pillFg, letterSpacing: 0.8),
       ),
     );
+  }
+}
+
+/// Per-status colour set shared by the date panel and the status pill, so the
+/// two always read as the same colour. Text tones are picked dark enough to
+/// stay legible on their light tinted backgrounds.
+class _StatusColors {
+  final Color panelBg;
+  final Color panelFg;
+  final Color pillBg;
+  final Color pillFg;
+
+  const _StatusColors({
+    required this.panelBg,
+    required this.panelFg,
+    required this.pillBg,
+    required this.pillFg,
+  });
+}
+
+_StatusColors _statusColors(String status) {
+  switch (status) {
+    case 'CONFIRMED': // green
+      return const _StatusColors(
+        panelBg: Color(0xFFE3F3EA),
+        panelFg: Color(0xFF1B6B40),
+        pillBg: Color(0xFFD9EFE2),
+        pillFg: Color(0xFF1F6F43),
+      );
+    case 'PENDING': // yellow
+      return const _StatusColors(
+        panelBg: Color(0xFFFBF1C7),
+        panelFg: Color(0xFF87680A),
+        pillBg: Color(0xFFFBF1C7),
+        pillFg: Color(0xFF87680A),
+      );
+    case 'COMPLETED': // gold
+      return const _StatusColors(
+        panelBg: Palette.goldSoft,
+        panelFg: Palette.goldDark,
+        pillBg: Palette.goldSoft,
+        pillFg: Palette.goldDark,
+      );
+    case 'CANCELLED': // red
+    case 'DECLINED': // red
+      return const _StatusColors(
+        panelBg: Color(0xFFF7E3E3),
+        panelFg: Color(0xFF9B1C1C),
+        pillBg: Color(0xFFF6DEDE),
+        pillFg: Color(0xFF9B1C1C),
+      );
+    default:
+      return const _StatusColors(
+        panelBg: Palette.border,
+        panelFg: Palette.inkFaint,
+        pillBg: Palette.border,
+        pillFg: Palette.inkFaint,
+      );
   }
 }

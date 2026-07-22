@@ -15,9 +15,18 @@ class ShopSummary {
   final String address;
   final String? imageUrl;
   final City city;
+  // Map coordinates — power the quick-booking nearest-shop sort. Nullable:
+  // some shops (and the of-the-week endpoint) carry no location.
+  final double? latitude;
+  final double? longitude;
   final double ratingAvg;
   final int ratingCount;
   final bool isFeatured;
+  // Subscription-tier weight (plan monthly price); higher = better placement
+  // in the quick-booking recommendation. 0 when absent.
+  final int tierRank;
+
+  bool get hasLocation => latitude != null && longitude != null;
 
   const ShopSummary({
     required this.id,
@@ -26,9 +35,12 @@ class ShopSummary {
     required this.address,
     required this.imageUrl,
     required this.city,
+    this.latitude,
+    this.longitude,
     required this.ratingAvg,
     required this.ratingCount,
     required this.isFeatured,
+    this.tierRank = 0,
   });
 
   factory ShopSummary.fromJson(Map<String, dynamic> json) => ShopSummary(
@@ -38,9 +50,12 @@ class ShopSummary {
         address: json['address'] as String,
         imageUrl: json['imageUrl'] as String?,
         city: City.fromJson(json['city'] as Map<String, dynamic>),
+        latitude: (json['latitude'] as num?)?.toDouble(),
+        longitude: (json['longitude'] as num?)?.toDouble(),
         ratingAvg: (json['ratingAvg'] as num).toDouble(),
         ratingCount: json['ratingCount'] as int,
         isFeatured: json['isFeatured'] as bool? ?? false,
+        tierRank: json['tierRank'] as int? ?? 0,
       );
 }
 

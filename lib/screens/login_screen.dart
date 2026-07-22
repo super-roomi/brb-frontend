@@ -1,6 +1,10 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../api/api_client.dart';
 import '../api/repository.dart';
@@ -47,6 +51,54 @@ class _LoginScreenState extends State<LoginScreen> {
       // Backing out of the account picker isn't an error.
       if (e.code != GoogleSignInExceptionCode.canceled) {
         setState(() => _error = AppLocalizations.of(context).googleSignInFailed);
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = AppLocalizations.of(context).serverUnreachable);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _signInWithApple() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: const [
+          AppleIDAuthorizationScopes.fullName,
+          AppleIDAuthorizationScopes.email,
+        ],
+      );
+      final identityToken = credential.identityToken;
+      if (identityToken == null) {
+        throw const SignInWithAppleAuthorizationException(
+          code: AuthorizationErrorCode.failed,
+          message: 'Apple returned no identity token',
+        );
+      }
+      // Apple only hands back the name on the first authorization; stitch the
+      // parts into a single display name, or null if this isn't the first time.
+      final parts = [credential.givenName, credential.familyName]
+          .map((s) => s?.trim() ?? '')
+          .where((s) => s.isNotEmpty);
+      final fullName = parts.join(' ');
+      final result = await Repository.instance.loginWithApple(
+        identityToken,
+        fullName: fullName.isEmpty ? null : fullName,
+      );
+      if (!mounted) return;
+      context.read<AuthController>().signedIn(result.user);
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (!mounted) return;
+      // Backing out of the Apple sheet isn't an error.
+      if (e.code != AuthorizationErrorCode.canceled) {
+        setState(() => _error = AppLocalizations.of(context).appleSignInFailed);
       }
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -117,6 +169,20 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               label: Text(_busy ? l.signingIn : l.continueWithGoogle),
             ),
+            // Apple requires Sign in with Apple to be offered alongside other
+            // third-party logins on iOS (App Store guideline 4.8). The official
+            // widget keeps the button style/localization review-compliant.
+            if (!kIsWeb && Platform.isIOS) ...[
+              const SizedBox(height: 12),
+              SignInWithAppleButton(
+                onPressed: _busy ? () {} : _signInWithApple,
+                height: 48,
+                borderRadius: BorderRadius.circular(8),
+                style: Theme.of(context).brightness == Brightness.dark
+                    ? SignInWithAppleButtonStyle.white
+                    : SignInWithAppleButtonStyle.black,
+              ),
+            ],
             if (showTestLogin) ...[
               const SizedBox(height: 12),
               OutlinedButton(

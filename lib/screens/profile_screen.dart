@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../config.dart';
 import '../l10n/app_localizations.dart';
 import '../state/auth_controller.dart';
 import '../state/locale_controller.dart';
@@ -132,25 +134,44 @@ class ProfileScreen extends StatelessWidget {
             ),
             child: Text(l.signOut),
           ),
+          const SizedBox(height: 4),
+          // Account deletion, required in-app by App Store guideline 5.1.1(v).
+          // Kept lower-key than Sign out since it's irreversible.
+          TextButton(
+            onPressed: () => _deleteAccount(context),
+            style: TextButton.styleFrom(foregroundColor: Palette.error),
+            child: Text(l.deleteAccount),
+          ),
+          const SizedBox(height: 24),
+          // Legal — the privacy policy must be reachable from within the app.
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () => _openUrl(context, privacyPolicyUrl),
+                child: Text(l.privacyPolicy),
+              ),
+              Text('·', style: text.bodyMedium?.copyWith(color: Palette.inkFaint)),
+              TextButton(
+                onPressed: () => _openUrl(context, termsUrl),
+                child: Text(l.termsOfService),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Future<void> _editName(BuildContext context) async {
+  Future<void> _deleteAccount(BuildContext context) async {
     final l = AppLocalizations.of(context);
-    final auth = context.read<AuthController>();
-    final controller = TextEditingController(text: auth.user?.name ?? '');
-    final saved = await showDialog<bool>(
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        title: Text(l.yourName),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-        ),
+        title: Text(l.deleteAccount),
+        content: Text(l.deleteAccountBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -158,14 +179,51 @@ class ProfileScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l.actionSave),
+            child: Text(
+              l.deleteAccountConfirm,
+              style: const TextStyle(color: Palette.error),
+            ),
           ),
         ],
       ),
     );
-    if (saved == true && controller.text.trim().length >= 2) {
+    if (confirmed != true || !context.mounted) return;
+    try {
+      // On success the AuthController drops to signed-out and AuthGate swaps in
+      // the login screen, disposing this one.
+      await context.read<AuthController>().deleteAccount();
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context).deleteAccountFailed)),
+        );
+      }
+    }
+  }
+
+  Future<void> _openUrl(BuildContext context, String url) async {
+    final opened =
+        await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).serverUnreachable)),
+      );
+    }
+  }
+
+  Future<void> _editName(BuildContext context) async {
+    final auth = context.read<AuthController>();
+    // The dialog owns its own TextEditingController and disposes it in its
+    // State.dispose(), so the controller is torn down with the dialog element
+    // (in the right order) instead of being disposed here while the dialog's
+    // exit animation — and its still-mounted TextField — is mid-flight.
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (_) => _EditNameDialog(initial: auth.user?.name ?? ''),
+    );
+    if (newName != null && newName.length >= 2) {
       try {
-        await auth.updateName(controller.text.trim());
+        await auth.updateName(newName);
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -174,7 +232,54 @@ class ProfileScreen extends StatelessWidget {
         }
       }
     }
-    controller.dispose();
+  }
+}
+
+class _EditNameDialog extends StatefulWidget {
+  final String initial;
+
+  const _EditNameDialog({required this.initial});
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() => Navigator.of(context).pop(_controller.text.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      title: Text(l.yourName),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _submit(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l.actionCancel),
+        ),
+        TextButton(
+          onPressed: _submit,
+          child: Text(l.actionSave),
+        ),
+      ],
+    );
   }
 }
 

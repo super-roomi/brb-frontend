@@ -80,6 +80,7 @@ class _BookingScreenState extends State<BookingScreen> {
         barberId: _barberId,
       );
       notifyBookingsChanged();
+      showBookingsBadge();
       if (!mounted) return;
       await showDialog<void>(
         context: context,

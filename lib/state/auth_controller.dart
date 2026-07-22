@@ -83,6 +83,18 @@ class AuthController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> deleteAccount() async {
+    // Unregister the device while still authenticated (the server also cascades
+    // the token on delete, but this cleans up local push state), then delete
+    // the account and drop to the signed-out state.
+    await PushService.instance.stop();
+    await _repo.deleteAccount();
+    user = null;
+    barber = null;
+    status = AuthStatus.signedOut;
+    notifyListeners();
+  }
+
   void _handleSessionExpired() {
     user = null;
     barber = null;

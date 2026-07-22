@@ -1,8 +1,12 @@
+import 'dart:io' show Platform;
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
 import '../api/repository.dart';
+import '../firebase_options.dart';
+import '../state/refresh.dart';
 
 /// Background / terminated-state message handler. Must be a top-level function
 /// annotated so it survives tree-shaking. Notification-type messages are shown
@@ -33,12 +37,30 @@ class PushService {
 
   Future<void> _doInit() async {
     try {
-      await Firebase.initializeApp();
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
       FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
-      // Foreground messages don't raise a system notification automatically;
-      // the in-app feed already carries the content, so we just log here.
+      // iOS suppresses notification banners while the app is foregrounded
+      // unless we opt in; without this, foreground pushes are silent on iOS.
+      await _fm.setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+      // Customer-facing booking updates (accept / decline / reminder) also
+      // light the golden dot on the Bookings tab so the change is visible
+      // without opening it. (NEW_RESERVATION targets barbers, not this tab.)
       FirebaseMessaging.onMessage.listen((m) {
         debugPrint('FCM foreground: ${m.notification?.title}');
+        const bookingUpdates = {
+          'BOOKING_ACCEPTED',
+          'BOOKING_DECLINED',
+          'BOOKING_REMINDER',
+        };
+        if (bookingUpdates.contains(m.data['type'])) {
+          showBookingsBadge();
+        }
       });
       _fm.onTokenRefresh.listen((t) {
         _token = t;
@@ -58,7 +80,17 @@ class PushService {
     if (!_available) return;
     _started = true;
     try {
-      await _fm.requestPermission(); // Android 13+ shows the runtime prompt.
+      await _fm.requestPermission(); // iOS + Android 13+ runtime prompt.
+      // On iOS the FCM token isn't available until APNs has delivered its token
+      // (the AppDelegate triggers registration at launch). Calling getToken()
+      // before then throws apns-token-not-set, so wait for the APNs token first
+      // (best-effort; give up after ~15s and let onTokenRefresh register it if
+      // it arrives later).
+      if (!kIsWeb && Platform.isIOS) {
+        for (var i = 0; i < 15 && (await _fm.getAPNSToken()) == null; i++) {
+          await Future<void>.delayed(const Duration(seconds: 1));
+        }
+      }
       final token = await _fm.getToken();
       if (token != null) {
         _token = token;
@@ -86,7 +118,9 @@ class PushService {
 
   Future<void> _register(String token) async {
     try {
-      await Repository.instance.registerDevice(token, 'android');
+      final platform = !kIsWeb && Platform.isIOS ? 'ios' : 'android';
+      await Repository.instance.registerDevice(token, platform);
+      debugPrint('FCM device token registered ($platform)');
     } catch (e) {
       debugPrint('device token register failed: $e');
     }

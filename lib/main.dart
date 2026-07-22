@@ -11,14 +11,18 @@ import 'screens/login_screen.dart';
 import 'screens/shell.dart';
 import 'services/push_service.dart';
 import 'state/auth_controller.dart';
+import 'state/home_greeting.dart';
 import 'state/locale_controller.dart';
 import 'theme.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Decoded images are resized to their display size (see ShopImage), so a
   // smaller in-memory image cache is plenty; keeps peak memory predictable.
   PaintingBinding.instance.imageCache.maximumSizeBytes = 64 << 20; // 64 MB
+  // Pick this launch's home greeting before the first frame so it's fixed for
+  // the whole session. Bounded so a slow secure-storage read can't stall boot.
+  await initHomeGreeting().timeout(const Duration(seconds: 2), onTimeout: () {});
   // Kick off Firebase/FCM init without blocking the first frame — the app
   // draws immediately and PushService.start() awaits this before using FCM.
   PushService.instance.init();

@@ -53,6 +53,10 @@ class AppLocalizationsCkb extends AppLocalizations {
       'چوونەژوورەوە بە Google سەرکەوتوو نەبوو. دووبارە هەوڵبدەوە.';
 
   @override
+  String get appleSignInFailed =>
+      'چوونەژوورەوە بە Apple سەرکەوتوو نەبوو. دووبارە هەوڵبدەوە.';
+
+  @override
   String get googleSignInHelp =>
       'هەژماری Googleەکەت تەنیا بۆ چوونەژوورەوە بەکاردەهێنین.';
 
@@ -61,7 +65,32 @@ class AppLocalizationsCkb extends AppLocalizations {
       'نەتوانرا پەیوەندی بە ڕاژە بکرێت. پەیوەندیەکەت بپشکنە.';
 
   @override
-  String get findYourBarber => 'سەرتاشە\nپیشەیەکەت بدۆزەوە';
+  String homeGreeting1(Object name) {
+    return 'بەخێربێیتەوە،\n$name';
+  }
+
+  @override
+  String homeGreeting2(Object name) {
+    return 'ئەمڕۆ شیک دیاریت،\n$name';
+  }
+
+  @override
+  String homeGreeting3(Object name) {
+    return 'ئامادەیت بۆ قژبڕینێکی\nنوێ، $name؟';
+  }
+
+  @override
+  String homeGreeting4(Object name) {
+    return 'خۆشحاڵین بە بینینت،\n$name';
+  }
+
+  @override
+  String homeGreeting5(Object name) {
+    return 'کورسییەکەت چاوەڕێتە،\n$name';
+  }
+
+  @override
+  String get homeGreetingGuest => 'هاوڕێ';
 
   @override
   String get searchHint => 'بە ناوی دووکان بگەڕێ…';
@@ -312,6 +341,26 @@ class AppLocalizationsCkb extends AppLocalizations {
   String get stay => 'مانەوە';
 
   @override
+  String get deleteAccount => 'سڕینەوەی هەژمار';
+
+  @override
+  String get deleteAccountBody =>
+      'ئەمە هەژمار و پێشوازی و هەڵسەنگاندنەکانت بۆ هەمیشە دەسڕێتەوە. ناتوانرێت بگەڕێتەوە.';
+
+  @override
+  String get deleteAccountConfirm => 'سڕینەوە';
+
+  @override
+  String get deleteAccountFailed =>
+      'نەتوانرا هەژمارەکەت بسڕدرێتەوە. دووبارە هەوڵبدەوە.';
+
+  @override
+  String get privacyPolicy => 'سیاسەتی تایبەتمەندی';
+
+  @override
+  String get termsOfService => 'مەرجەکانی خزمەتگوزاری';
+
+  @override
   String get language => 'زمان';
 
   @override
@@ -389,4 +438,63 @@ class AppLocalizationsCkb extends AppLocalizations {
 
   @override
   String get barberOfWeek => 'سەرتاشی هەفتە';
+
+  @override
+  String get quickBook => 'حیجزی خێرا';
+
+  @override
+  String get quickBookTitle => 'حیجزی خێرا';
+
+  @override
+  String get quickBookSubtitle =>
+      'نزیکترین دووکانەکان · کاتە بەردەستەکانی ئێوارە';
+
+  @override
+  String get quickBookNoShops =>
+      'هیچ دووکانێک بەردەست نیە بۆ حیجزی خێرا لە ئێستادا.';
+
+  @override
+  String get nearestToYou => 'نزیکترین بۆ تۆ';
+
+  @override
+  String get recommendedBadge => 'پێشنیارکراو';
+
+  @override
+  String get locationOffBanner =>
+      'شوێن ناچالاکە — باشترین دووکانەکان پیشان دەدرێن لە جیاتی نزیکترینەکان.';
+
+  @override
+  String get useMyLocation => 'شوێنی من بەکاربهێنە';
+
+  @override
+  String distanceKm(Object km) {
+    return '$km کم';
+  }
+
+  @override
+  String distanceM(Object m) {
+    return '$m م';
+  }
+
+  @override
+  String get dayToday => 'ئەمڕۆ';
+
+  @override
+  String get dayTomorrow => 'بەیانی';
+
+  @override
+  String get dayAfterTomorrow => 'دووسبەی';
+
+  @override
+  String get eveningTimes => 'کات · دوای ٥ی ئێوارە';
+
+  @override
+  String get noEveningSlots =>
+      'هیچ کاتێکی بەردەست نیە دوای ٥ی ئێوارە لەم ڕۆژە — هەموو کاتە بەردەستەکان پیشان دەدرێن.';
+
+  @override
+  String get showEarlierTimes => 'کاتە زووترەکان پیشان بدە';
+
+  @override
+  String get hideEarlierTimes => 'کاتە زووترەکان بشارەوە';
 }

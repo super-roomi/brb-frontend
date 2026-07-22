@@ -1,13 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../api/models.dart';
 import '../api/repository.dart';
 import '../l10n/app_localizations.dart';
+import '../state/auth_controller.dart';
+import '../state/home_greeting.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/shop_card.dart';
+import 'quick_book_screen.dart';
 import 'shop_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -54,6 +58,25 @@ class _HomeScreenState extends State<HomeScreen> {
     _debounce = Timer(const Duration(milliseconds: 350), _refresh);
   }
 
+  // The rotating hero greeting: first name if we have one, else a neutral
+  // localized fallback so the sentence still reads naturally.
+  String _greeting(AppLocalizations l, int i) {
+    final full = context.read<AuthController>().user?.name?.trim() ?? '';
+    final name = full.isEmpty ? l.homeGreetingGuest : full.split(' ').first;
+    switch (i % 5) {
+      case 0:
+        return l.homeGreeting1(name);
+      case 1:
+        return l.homeGreeting2(name);
+      case 2:
+        return l.homeGreeting3(name);
+      case 3:
+        return l.homeGreeting4(name);
+      default:
+        return l.homeGreeting5(name);
+    }
+  }
+
   void _openShop(String shopId) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => ShopDetailScreen(shopId: shopId)),
@@ -77,7 +100,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l.findYourBarber, style: text.displaySmall),
+                    // Greeting is fixed for the session (chosen at launch), so
+                    // it just renders — no cross-fade to jitter.
+                    ValueListenableBuilder<int>(
+                      valueListenable: greetingIndex,
+                      builder: (context, i, _) =>
+                          Text(_greeting(l, i), style: text.displaySmall),
+                    ),
                     const SizedBox(height: 20),
                     TextField(
                       controller: _searchController,
@@ -100,6 +129,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
+                    const SizedBox(height: 16),
+                    // Express path: nearest shops + tonight's free slots,
+                    // everything preselected. The gold accent marks it as a
+                    // booking action (see theme notes).
+                    _QuickBookBanner(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const QuickBookScreen()),
+                      ),
+                    ),
                     const SizedBox(height: 8),
                   ],
                 ),
@@ -195,6 +233,61 @@ class _HomeScreenState extends State<HomeScreen> {
           setState(() => _cityId = id);
           _refresh();
         },
+      ),
+    );
+  }
+}
+
+/// Charcoal banner card that opens the express quick-booking flow.
+class _QuickBookBanner extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _QuickBookBanner({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: const BorderRadius.all(Radius.circular(8)),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: const BoxDecoration(
+          color: Palette.charcoal,
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(
+                color: Palette.gold,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.bolt, size: 24, color: Palette.charcoal),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.quickBook,
+                    style: text.titleMedium?.copyWith(color: Colors.white),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l.quickBookSubtitle,
+                    style: text.bodySmall?.copyWith(color: Palette.goldSoft),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward, size: 20, color: Palette.goldSoft),
+          ],
+        ),
       ),
     );
   }

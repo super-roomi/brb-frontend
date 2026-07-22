@@ -53,6 +53,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'فشل تسجيل الدخول بواسطة Google. حاول مرة أخرى.';
 
   @override
+  String get appleSignInFailed =>
+      'فشل تسجيل الدخول بواسطة Apple. حاول مرة أخرى.';
+
+  @override
   String get googleSignInHelp =>
       'نستخدم حساب Google الخاص بك لتسجيل الدخول فقط.';
 
@@ -60,7 +64,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get serverUnreachable => 'تعذّر الوصول إلى الخادم. تحقق من اتصالك.';
 
   @override
-  String get findYourBarber => 'اعثر على\nحلاقك المميز';
+  String homeGreeting1(Object name) {
+    return 'مرحبًا بعودتك،\n$name';
+  }
+
+  @override
+  String homeGreeting2(Object name) {
+    return 'تبدو أنيقًا اليوم،\n$name';
+  }
+
+  @override
+  String homeGreeting3(Object name) {
+    return 'جاهز لقصة شعر\nجديدة، $name؟';
+  }
+
+  @override
+  String homeGreeting4(Object name) {
+    return 'سعداء برؤيتك،\n$name';
+  }
+
+  @override
+  String homeGreeting5(Object name) {
+    return 'كرسيك بانتظارك،\n$name';
+  }
+
+  @override
+  String get homeGreetingGuest => 'صديقي';
 
   @override
   String get searchHint => 'ابحث باسم المحل…';
@@ -308,6 +337,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stay => 'البقاء';
 
   @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountBody =>
+      'سيؤدي هذا إلى حذف حسابك وحجوزاتك وتقييماتك نهائيًا. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get deleteAccountConfirm => 'حذف';
+
+  @override
+  String get deleteAccountFailed => 'تعذّر حذف حسابك. حاول مرة أخرى.';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get termsOfService => 'شروط الخدمة';
+
+  @override
   String get language => 'اللغة';
 
   @override
@@ -385,4 +433,61 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get barberOfWeek => 'حلاق الأسبوع';
+
+  @override
+  String get quickBook => 'حجز سريع';
+
+  @override
+  String get quickBookTitle => 'الحجز السريع';
+
+  @override
+  String get quickBookSubtitle => 'أقرب الصالونات · أوقات المساء المتاحة';
+
+  @override
+  String get quickBookNoShops => 'لا توجد صالونات متاحة للحجز السريع حالياً.';
+
+  @override
+  String get nearestToYou => 'الأقرب إليك';
+
+  @override
+  String get recommendedBadge => 'موصى به';
+
+  @override
+  String get locationOffBanner =>
+      'الموقع غير مفعّل — نعرض أفضل الصالونات بدلاً من الأقرب.';
+
+  @override
+  String get useMyLocation => 'استخدم موقعي';
+
+  @override
+  String distanceKm(Object km) {
+    return '$km كم';
+  }
+
+  @override
+  String distanceM(Object m) {
+    return '$m م';
+  }
+
+  @override
+  String get dayToday => 'اليوم';
+
+  @override
+  String get dayTomorrow => 'غداً';
+
+  @override
+  String get dayAfterTomorrow => 'بعد غد';
+
+  @override
+  String get eveningTimes => 'الوقت · بعد ٥ مساءً';
+
+  @override
+  String get noEveningSlots =>
+      'لا أوقات متاحة بعد ٥ مساءً في هذا اليوم — نعرض كل الأوقات المتاحة.';
+
+  @override
+  String get showEarlierTimes => 'عرض أوقات أبكر';
+
+  @override
+  String get hideEarlierTimes => 'إخفاء الأوقات الأبكر';
 }
