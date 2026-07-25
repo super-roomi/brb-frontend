@@ -162,11 +162,18 @@
   "barberOfWeek": "سەرتاشی هەفتە",
 
   "quickBook": "حیجزی خێرا",
+  "quickBookSubtitle": "نزیکترین دووکانەکان · حیجز بە یەک نەقاندن",
   "quickBookTitle": "حیجزی خێرا",
-  "quickBookSubtitle": "نزیکترین دووکانەکان · کاتە بەردەستەکانی ئێوارە",
   "quickBookNoShops": "هیچ دووکانێک بەردەست نیە بۆ حیجزی خێرا لە ئێستادا.",
-  "nearestToYou": "نزیکترین بۆ تۆ",
+  "noShopsInRadius": "هیچ دووکانێکی سەرتاشی نیە لە ناو ٣ کم لێت.",
+  "browseAllShops": "هەموو دووکانەکان ببینە",
+  "findingNearby": "گەڕان بۆ دووکانی نزیک لێت…",
+  "youreBooking": "تۆ حیجز دەکەیت",
+  "otherShopsNearby": "دووکانی تری نزیک",
   "recommendedBadge": "پێشنیارکراو",
+  "book": "حیجز بکە",
+  "customize": "کڕیارخوازکردن",
+  "quickBookHint": "سەرتاشەکە داواکارییەکەت پەسەند دەکات.",
   "locationOffBanner": "شوێن ناچالاکە — باشترین دووکانەکان پیشان دەدرێن لە جیاتی نزیکترینەکان.",
   "useMyLocation": "شوێنی من بەکاربهێنە",
   "distanceKm": "{km} کم",
@@ -175,9 +182,5 @@
   "@distanceM": { "placeholders": { "m": {} } },
   "dayToday": "ئەمڕۆ",
   "dayTomorrow": "بەیانی",
-  "dayAfterTomorrow": "دووسبەی",
-  "eveningTimes": "کات · دوای ٥ی ئێوارە",
-  "noEveningSlots": "هیچ کاتێکی بەردەست نیە دوای ٥ی ئێوارە لەم ڕۆژە — هەموو کاتە بەردەستەکان پیشان دەدرێن.",
-  "showEarlierTimes": "کاتە زووترەکان پیشان بدە",
-  "hideEarlierTimes": "کاتە زووترەکان بشارەوە"
+  "dayAfterTomorrow": "دووسبەی"
 }

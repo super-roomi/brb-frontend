@@ -12,19 +12,35 @@ import '../state/refresh.dart';
 import '../theme.dart';
 import '../widgets/rating_stars.dart';
 import '../widgets/shop_image.dart';
+import 'booking_screen.dart';
 
-/// Evening cutoff: quick booking suggests the first free times from 5 PM on,
-/// when most customers want a chair. Minutes from the shop's local midnight.
-const int _eveningStartMinute = 17 * 60;
+/// Search radius for the express flow: only shops this close are offered.
+const double _radiusMeters = 3000;
+
+/// Default target: tomorrow at 6:30 PM (minutes from shop-local midnight). If
+/// that exact time isn't free we take the next available time.
+const int _targetMinute = 18 * 60 + 30;
 
 /// How many nearby shops the express flow offers.
 const int _pickCount = 3;
 
-/// One-screen express booking: the 3 nearest shops, the next three days, and
-/// the free evening times — everything preselected so the fastest path is
-/// open → glance → confirm. The recommended shop is the highest subscription
-/// tier among the three (the paid placement), its cheapest service is chosen,
-/// and the first free slot after 5 PM on the first day that has one.
+/// How far ahead to look for the next free time when tomorrow 6:30 PM is taken.
+/// Capped so the chosen day always falls inside the Customize screen's 14-day
+/// strip (today … today+13).
+const int _searchHorizonDays = 13;
+
+/// A nearby shop and its distance from the user (null when location is off).
+typedef Pick = ({ShopSummary shop, double? meters});
+
+/// A chosen appointment time.
+typedef Target = ({DateTime date, Slot slot});
+
+/// Express booking. Taps → the 3 nearest shops within 3 km, the standard
+/// "Haircut & Beard Trim" combo, and tomorrow 6:30 PM (or the next free time)
+/// are all preselected. The highest-tier shop (closest on a tie) is shown
+/// prominently as a ready-to-confirm summary; the other two sit below as
+/// one-tap alternatives. "Book" confirms instantly; "Customize" opens the full
+/// booking screen with the same choices carried over.
 class QuickBookScreen extends StatefulWidget {
   const QuickBookScreen({super.key});
 
@@ -36,31 +52,23 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
   bool _loading = true;
   Object? _error;
 
-  /// Nearest shops (nearest first) with their distance in meters; distance is
-  /// null when the user's location is unknown (fallback: top-tier shops).
-  List<(ShopSummary, double?)> _picks = const [];
+  List<Pick> _picks = const [];
   bool _locationDenied = false;
-  ShopSummary? _recommended;
+  String? _recommendedId;
+  String? _selectedId;
 
-  // Selection state. The detail fetch brings services + opening hours.
-  ShopSummary? _shop;
+  // Loaded state for the currently selected shop.
   ShopDetail? _detail;
   Service? _service;
-  late final DateTime _today = DateTime.now();
-  List<DateTime> get _days =>
-      List.generate(3, (i) => _today.add(Duration(days: i)));
-  int? _dayIndex;
-  List<Slot> _slots = const [];
-  Slot? _slot;
-  bool _slotsLoading = false;
-  Object? _slotsError;
+  DateTime? _targetDate;
+  Slot? _targetSlot;
+  bool _summaryLoading = false;
+  Object? _summaryError;
 
-  /// True when the selected day has no evening slot and the full day is shown.
-  bool _showingAllTimes = false;
+  final DateTime _today = DateTime.now();
 
-  /// Guards stale async results after the user changes shop/service/day.
+  /// Guards against a slow shop-load landing after the user picked another.
   int _loadSeq = 0;
-
   bool _busy = false;
 
   @override
@@ -69,7 +77,14 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
     _load();
   }
 
-  // ---- Nearest shops ----
+  Pick? get _selected {
+    for (final p in _picks) {
+      if (p.shop.id == _selectedId) return p;
+    }
+    return null;
+  }
+
+  // ---- Find nearby shops ----
 
   Future<void> _load() async {
     setState(() {
@@ -77,49 +92,45 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
       _error = null;
     });
     try {
-      // Fire the shops fetch and the location lookup together.
       final shopsFuture = Repository.instance.shops(pageSize: 50);
       final position = await _locate();
       final shops = await shopsFuture;
       if (!mounted) return;
 
-      var picks = <(ShopSummary, double?)>[];
+      List<Pick> picks;
       if (position != null) {
         const distance = Distance();
         final here = LatLng(position.latitude, position.longitude);
-        picks = [
+        // Only shops within the radius, nearest first.
+        picks = <Pick>[
           for (final s in shops.where((s) => s.hasLocation))
-            (s, distance.as(LengthUnit.Meter, here, LatLng(s.latitude!, s.longitude!))),
-        ]..sort((a, b) => a.$2!.compareTo(b.$2!));
+            (
+              shop: s,
+              meters: distance.as(LengthUnit.Meter, here, LatLng(s.latitude!, s.longitude!)),
+            ),
+        ]
+            .where((p) => p.meters! <= _radiusMeters)
+            .toList()
+          ..sort((a, b) => a.meters!.compareTo(b.meters!));
         picks = picks.take(_pickCount).toList();
-      }
-      if (picks.isEmpty) {
-        // No location (denied/unset) or no shop has coordinates: fall back to
-        // the strongest placements so the screen still works.
+      } else {
+        // Location unavailable: can't measure a radius, so fall back to the
+        // strongest placements (tier, then rating) and flag the banner.
         final sorted = [...shops]..sort((a, b) {
             final tier = b.tierRank.compareTo(a.tierRank);
             return tier != 0 ? tier : b.ratingAvg.compareTo(a.ratingAvg);
           });
-        picks = [for (final s in sorted.take(_pickCount)) (s, null)];
+        picks = [for (final s in sorted.take(_pickCount)) (shop: s, meters: null)];
       }
 
-      // Recommend the highest paid tier among the nearby three; rating breaks
-      // ties. This is the subscription placement the backend's tierRank funds.
-      ShopSummary? recommended;
-      for (final (s, _) in picks) {
-        if (recommended == null ||
-            s.tierRank > recommended.tierRank ||
-            (s.tierRank == recommended.tierRank && s.ratingAvg > recommended.ratingAvg)) {
-          recommended = s;
-        }
-      }
-
+      final recommended = _pickRecommended(picks);
       setState(() {
         _picks = picks;
-        _recommended = recommended;
+        _recommendedId = recommended?.shop.id;
+        _selectedId = recommended?.shop.id;
         _loading = false;
       });
-      if (recommended != null) await _selectShop(recommended);
+      if (recommended != null) await _selectShop(recommended.shop);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -130,8 +141,24 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
     }
   }
 
-  /// Best-effort user position: last known first (instant), then a coarse
-  /// fresh fix. Any denial/timeout returns null and flags the banner.
+  /// Highest subscription tier wins; a tie goes to the closest shop (picks are
+  /// already distance-sorted, so the first equal-tier entry is nearest). With
+  /// no location, distances are null and rating breaks the tie.
+  Pick? _pickRecommended(List<Pick> picks) {
+    if (picks.isEmpty) return null;
+    var best = picks.first;
+    for (final p in picks.skip(1)) {
+      final higherTier = p.shop.tierRank > best.shop.tierRank;
+      final tie = p.shop.tierRank == best.shop.tierRank;
+      final closer = p.meters != null && best.meters != null && p.meters! < best.meters!;
+      final betterRated = p.meters == null && p.shop.ratingAvg > best.shop.ratingAvg;
+      if (higherTier || (tie && (closer || betterRated))) best = p;
+    }
+    return best;
+  }
+
+  /// Best-effort position: last known first (instant), then a coarse fresh fix.
+  /// Any denial/timeout returns null and flags the banner.
   Future<Position?> _locate() async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
@@ -152,7 +179,7 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
       if (last != null) return last;
       return await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.low, // city-block accuracy is plenty
+          accuracy: LocationAccuracy.low,
           timeLimit: Duration(seconds: 8),
         ),
       );
@@ -162,139 +189,94 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
     }
   }
 
-  // ---- Selection & slots ----
+  // ---- Preselect service + time for a shop ----
 
   Future<void> _selectShop(ShopSummary shop) async {
     final seq = ++_loadSeq;
     setState(() {
-      _shop = shop;
+      _selectedId = shop.id;
       _detail = null;
       _service = null;
-      _dayIndex = null;
-      _slots = const [];
-      _slot = null;
-      _slotsError = null;
-      _slotsLoading = true;
+      _targetDate = null;
+      _targetSlot = null;
+      _summaryError = null;
+      _summaryLoading = true;
     });
     try {
       final detail = await Repository.instance.shop(shop.id);
       if (!mounted || seq != _loadSeq) return;
-      // Services arrive cheapest-first from the API — the default pick.
-      final service = detail.services.isNotEmpty ? detail.services.first : null;
+      // The standard combo every shop carries; fall back to the first service.
+      final service = detail.services.firstWhere(
+        (s) => s.isStandard,
+        orElse: () => detail.services.first,
+      );
+      final target = await _computeTarget(detail, service, seq);
+      if (!mounted || seq != _loadSeq) return;
       setState(() {
         _detail = detail;
         _service = service;
+        _targetDate = target?.date;
+        _targetSlot = target?.slot;
+        _summaryLoading = false;
       });
-      if (service == null) {
-        setState(() => _slotsLoading = false);
-        return;
-      }
-      await _autoPickDay(seq);
     } catch (e) {
       if (mounted && seq == _loadSeq) {
         setState(() {
-          _slotsError = e;
-          _slotsLoading = false;
+          _summaryError = e;
+          _summaryLoading = false;
         });
       }
     }
   }
 
-  bool _isOpen(DateTime day) {
-    final detail = _detail;
-    if (detail == null) return false;
+  bool _isOpenDay(ShopDetail detail, DateTime day) {
     final weekday = day.weekday % 7; // DateTime: Mon=1..Sun=7 → 0=Sunday
     return detail.openingHours.any((h) => h.weekday == weekday);
   }
 
-  /// Scan today → +2 for the first open day with a free evening slot and land
-  /// there preselected. If no evening slot exists in the window, fall back to
-  /// the first open day showing its full availability.
-  Future<void> _autoPickDay(int seq) async {
-    int? firstOpen;
-    List<Slot>? firstOpenSlots;
-    for (var i = 0; i < _days.length; i++) {
-      if (!_isOpen(_days[i])) continue;
-      final slots = await _fetchSlots(_days[i]);
-      if (!mounted || seq != _loadSeq) return;
-      if (slots == null) return; // fetch failed; error state already set
-      firstOpen ??= i;
-      firstOpenSlots ??= slots;
-      final evening = _eveningOf(slots);
-      if (evening.isNotEmpty) {
-        setState(() {
-          _dayIndex = i;
-          _slots = slots;
-          _slot = evening.first;
-          _showingAllTimes = false;
-          _slotsLoading = false;
-        });
-        return;
-      }
-    }
-    if (!mounted || seq != _loadSeq) return;
-    setState(() {
-      _dayIndex = firstOpen;
-      _slots = firstOpenSlots ?? const [];
-      _slot = null;
-      _showingAllTimes = true; // no evening slot → show whatever is free
-      _slotsLoading = false;
-    });
-  }
-
-  Future<void> _selectDay(int index) async {
-    final seq = ++_loadSeq;
-    setState(() {
-      _dayIndex = index;
-      _slots = const [];
-      _slot = null;
-      _slotsError = null;
-      _slotsLoading = true;
-    });
-    final slots = await _fetchSlots(_days[index]);
-    if (!mounted || seq != _loadSeq || slots == null) return;
-    final evening = _eveningOf(slots);
-    setState(() {
-      _slots = slots;
-      _slot = evening.isNotEmpty ? evening.first : null;
-      _showingAllTimes = evening.isEmpty;
-      _slotsLoading = false;
-    });
-  }
-
-  Future<void> _selectService(Service service) async {
-    setState(() => _service = service);
-    final day = _dayIndex;
-    if (day != null) {
-      await _selectDay(day); // reload times: durations differ per service
-    }
-  }
-
-  /// Fetches availability for one day; on failure records the error and
-  /// returns null.
-  Future<List<Slot>?> _fetchSlots(DateTime day) async {
-    final shop = _shop;
-    final service = _service;
-    if (shop == null || service == null) return null;
-    try {
-      return await Repository.instance.availability(
-        shopId: shop.id,
+  /// Tomorrow at 6:30 PM if free, else the next free slot at/after 6:30 PM
+  /// scanning forward; if no evening slot exists in the window, the earliest
+  /// free time on the soonest open day. Null when nothing is bookable.
+  Future<Target?> _computeTarget(ShopDetail detail, Service service, int seq) async {
+    Target? firstAny;
+    for (var offset = 1; offset <= _searchHorizonDays; offset++) {
+      final day = _dayAfterToday(offset);
+      if (!_isOpenDay(detail, day)) continue;
+      final slots = await Repository.instance.availability(
+        shopId: detail.id,
         serviceId: service.id,
         date: _dateParam(day),
       );
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _slotsError = e;
-          _slotsLoading = false;
-        });
+      if (!mounted || seq != _loadSeq) return null;
+      if (slots.isEmpty) continue;
+      firstAny ??= (date: day, slot: slots.first);
+
+      // Tomorrow: prefer the exact 6:30 PM slot; otherwise the first at/after.
+      Slot? candidate;
+      if (offset == 1) {
+        for (final s in slots) {
+          if (s.startMinute == _targetMinute) {
+            candidate = s;
+            break;
+          }
+        }
       }
-      return null;
+      candidate ??= _firstAtOrAfter(slots, _targetMinute);
+      if (candidate != null) return (date: day, slot: candidate);
     }
+    // No evening slot anywhere in the window — take the soonest free time.
+    return firstAny;
   }
 
-  List<Slot> _eveningOf(List<Slot> slots) =>
-      [for (final s in slots) if (s.startMinute >= _eveningStartMinute) s];
+  Slot? _firstAtOrAfter(List<Slot> slots, int minute) {
+    for (final s in slots) {
+      if (s.startMinute >= minute) return s;
+    }
+    return null;
+  }
+
+  DateTime _dayAfterToday(int offset) =>
+      DateTime(_today.year, _today.month, _today.day).add(Duration(days: offset));
 
   // ASCII YYYY-MM-DD — must not pick up locale digit shaping.
   String _dateParam(DateTime d) =>
@@ -302,20 +284,35 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
 
-  // ---- Booking ----
+  /// "Tomorrow · 6:30 PM" style label for the chosen date/time.
+  String _whenLabel(AppLocalizations l, DateTime date, int minute) {
+    final String day;
+    if (DateUtils.isSameDay(date, _today)) {
+      day = l.dayToday;
+    } else if (DateUtils.isSameDay(date, _dayAfterToday(1))) {
+      day = l.dayTomorrow;
+    } else if (DateUtils.isSameDay(date, _dayAfterToday(2))) {
+      day = l.dayAfterTomorrow;
+    } else {
+      day = weekdayName(l, date.weekday % 7);
+    }
+    return '$day · ${clockTime(l, l.localeName, minute)}';
+  }
 
-  Future<void> _confirm() async {
-    final shop = _shop;
+  // ---- Actions ----
+
+  Future<void> _book() async {
+    final detail = _detail;
     final service = _service;
-    final day = _dayIndex;
-    final slot = _slot;
-    if (shop == null || service == null || day == null || slot == null) return;
+    final date = _targetDate;
+    final slot = _targetSlot;
+    if (detail == null || service == null || date == null || slot == null) return;
     setState(() => _busy = true);
     try {
       final reservation = await Repository.instance.createReservation(
-        shopId: shop.id,
+        shopId: detail.id,
         serviceId: service.id,
-        date: _dateParam(_days[day]),
+        date: _dateParam(date),
         startMinute: slot.startMinute,
       );
       notifyBookingsChanged();
@@ -329,9 +326,10 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      // The chosen time was just taken — recompute the next free one in place.
       if (e.code == 'SLOT_TAKEN') {
-        final d = _dayIndex;
-        if (d != null) _selectDay(d);
+        final shop = _selected?.shop;
+        if (shop != null) _selectShop(shop);
       }
     } catch (_) {
       if (!mounted) return;
@@ -342,6 +340,23 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
     }
   }
 
+  Future<void> _customize() async {
+    final detail = _detail;
+    if (detail == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => BookingScreen(
+          shop: detail,
+          initialService: _service,
+          initialDate: _targetDate,
+          initialStartMinute: _targetSlot?.startMinute,
+        ),
+      ),
+    );
+    // A booking made on the customize screen pops itself; nothing to refresh
+    // here since this screen holds no booking list.
+  }
+
   // ---- UI ----
 
   @override
@@ -350,15 +365,13 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l.quickBookTitle)),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? _LoadingState()
           : _error != null
               ? _ErrorRetry(onRetry: _load)
               : _picks.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(32),
-                        child: Text(l.quickBookNoShops, textAlign: TextAlign.center),
-                      ),
+                  ? _EmptyState(
+                      locationDenied: _locationDenied,
+                      onBrowseAll: () => Navigator.of(context).pop(),
                     )
                   : _body(context),
     );
@@ -367,187 +380,404 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
   Widget _body(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
-    return Column(
+    final selected = _selected;
+    final others = [for (final p in _picks) if (p.shop.id != _selectedId) p];
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-            children: [
-              if (_locationDenied) _LocationBanner(onRetry: _load),
-              Text(l.nearestToYou, style: text.labelSmall),
-              const SizedBox(height: 10),
-              for (final (shop, meters) in _picks)
-                _ShopPick(
-                  shop: shop,
-                  meters: meters,
-                  recommended: shop.id == _recommended?.id,
-                  selected: shop.id == _shop?.id,
-                  onTap: () {
-                    if (shop.id != _shop?.id) _selectShop(shop);
-                  },
-                ),
-              if (_detail != null && _detail!.services.length > 1) ...[
-                const SizedBox(height: 20),
-                Text(l.selectService, style: text.labelSmall),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final s in _detail!.services)
-                      _PillChip(
-                        label: '${s.name} · ${money(l, l.localeName, s.price)}',
-                        selected: s.id == _service?.id,
-                        onTap: () => _selectService(s),
-                      ),
-                  ],
-                ),
-              ],
-              if (_detail != null) ...[
-                const SizedBox(height: 20),
-                Text(l.selectDate, style: text.labelSmall),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    for (var i = 0; i < _days.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 8),
-                      Expanded(
-                        child: _DayChip(
-                          label: switch (i) {
-                            0 => l.dayToday,
-                            1 => l.dayTomorrow,
-                            _ => l.dayAfterTomorrow,
-                          },
-                          sublabel: weekdayName(l, _days[i].weekday % 7),
-                          open: _isOpen(_days[i]),
-                          selected: _dayIndex == i,
-                          onTap: _isOpen(_days[i]) ? () => _selectDay(i) : null,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Text(l.eveningTimes, style: text.labelSmall),
-                const SizedBox(height: 10),
-                _timesSection(context),
-              ],
-            ],
+        if (_locationDenied) ...[
+          _LocationBanner(onRetry: _load),
+          const SizedBox(height: 16),
+        ],
+        Text(l.youreBooking, style: text.labelSmall),
+        const SizedBox(height: 10),
+        if (selected != null)
+          _HeroCard(
+            pick: selected,
+            recommended: selected.shop.id == _recommendedId,
+            detail: _detail,
+            service: _service,
+            whenLabel: (_targetDate != null && _targetSlot != null)
+                ? _whenLabel(l, _targetDate!, _targetSlot!.startMinute)
+                : null,
+            loading: _summaryLoading,
+            error: _summaryError != null,
+            bookable: _targetSlot != null && !_summaryLoading && !_busy,
+            busy: _busy,
+            onBook: _book,
+            onCustomize: _customize,
+            onRetry: () {
+              final shop = _selected?.shop;
+              if (shop != null) _selectShop(shop);
+            },
           ),
-        ),
-        if (_shop != null && _service != null) _bottomBar(context),
+        if (others.isNotEmpty) ...[
+          const SizedBox(height: 28),
+          Text(l.otherShopsNearby, style: text.labelSmall),
+          const SizedBox(height: 10),
+          for (final p in others)
+            _OtherShopCard(
+              pick: p,
+              recommended: p.shop.id == _recommendedId,
+              onTap: () => _selectShop(p.shop),
+            ),
+        ],
       ],
     );
   }
+}
 
-  Widget _timesSection(BuildContext context) {
+// ---- Hero (selected shop summary) ----
+
+class _HeroCard extends StatelessWidget {
+  final Pick pick;
+  final bool recommended;
+  final ShopDetail? detail;
+  final Service? service;
+  final String? whenLabel;
+  final bool loading;
+  final bool error;
+  final bool bookable;
+  final bool busy;
+  final VoidCallback onBook;
+  final VoidCallback onCustomize;
+  final VoidCallback onRetry;
+
+  const _HeroCard({
+    required this.pick,
+    required this.recommended,
+    required this.detail,
+    required this.service,
+    required this.whenLabel,
+    required this.loading,
+    required this.error,
+    required this.bookable,
+    required this.busy,
+    required this.onBook,
+    required this.onCustomize,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
-    if (_slotsLoading) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(child: CircularProgressIndicator()),
-      );
-    }
-    if (_slotsError != null) {
-      return _ErrorRetry(
-        onRetry: () {
-          final shop = _shop;
-          if (shop != null) _selectShop(shop);
-        },
-      );
-    }
-    if (_dayIndex == null) {
-      return Text(l.noFreeSlots, style: text.bodyMedium);
-    }
-    final evening = _eveningOf(_slots);
-    final shown = _showingAllTimes ? _slots : evening;
-    if (shown.isEmpty) {
-      return Text(l.noFreeSlots, style: text.bodyMedium);
-    }
-    final hasEarlier = _slots.length > evening.length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (_showingAllTimes && evening.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(l.noEveningSlots, style: text.bodySmall),
-          ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final slot in shown)
-              _PillChip(
-                label: clockTime(l, l.localeName, slot.startMinute),
-                selected: _slot?.startMinute == slot.startMinute,
-                onTap: () => setState(() => _slot = slot),
-              ),
-          ],
-        ),
-        if (hasEarlier && evening.isNotEmpty)
-          TextButton(
-            onPressed: () => setState(() => _showingAllTimes = !_showingAllTimes),
-            child: Text(_showingAllTimes ? l.hideEarlierTimes : l.showEarlierTimes),
-          ),
-      ],
-    );
-  }
-
-  Widget _bottomBar(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final l = AppLocalizations.of(context);
-    final service = _service!;
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Palette.paper,
-        border: Border(top: BorderSide(color: Palette.border)),
+    final shop = pick.shop;
+    return Container(
+      decoration: BoxDecoration(
+        color: Palette.card,
+        border: Border.all(color: Palette.charcoal, width: 2),
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    '${_shop!.name} · ${service.name}',
-                    style: text.bodyMedium,
-                    overflow: TextOverflow.ellipsis,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            children: [
+              AspectRatio(aspectRatio: 16 / 9, child: ShopImage(url: shop.imageUrl)),
+              if (recommended)
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: const BoxDecoration(color: Palette.charcoal),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.star, size: 12, color: Palette.goldSoft),
+                        const SizedBox(width: 4),
+                        Text(
+                          l.recommendedBadge,
+                          style: text.labelSmall?.copyWith(color: Palette.goldSoft),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Text(money(l, l.localeName, service.price), style: text.titleMedium),
+              Positioned(
+                top: 12,
+                right: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: RatingStars(rating: shop.ratingAvg, size: 13),
+                ),
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(shop.name, style: text.headlineSmall),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    const Icon(Icons.place_outlined, size: 15, color: Palette.inkFaint),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        pick.meters != null
+                            ? '${distanceLabel(l, pick.meters!)} · ${shop.city.name}'
+                            : shop.city.name,
+                        style: text.bodySmall,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Divider(height: 1),
+                ),
+                if (loading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 20),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (error)
+                  Column(
+                    children: [
+                      Text(l.serverUnreachable, style: text.bodyMedium),
+                      const SizedBox(height: 10),
+                      OutlinedButton(onPressed: onRetry, child: Text(l.actionTryAgain)),
+                    ],
+                  )
+                else ...[
+                  _SummaryRow(
+                    icon: Icons.content_cut,
+                    text: service?.name ?? '',
+                    trailing: service != null ? money(l, l.localeName, service!.price) : null,
+                  ),
+                  const SizedBox(height: 12),
+                  _SummaryRow(
+                    icon: Icons.schedule,
+                    text: whenLabel ?? l.noFreeSlots,
+                    muted: whenLabel == null,
+                  ),
+                  const SizedBox(height: 12),
+                  _SummaryRow(icon: Icons.person_outline, text: l.anyAvailable),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: bookable ? onBook : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Palette.gold,
+                      foregroundColor: Palette.charcoal,
+                      disabledBackgroundColor: Palette.border,
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    child: Text(busy ? l.booking : l.book),
+                  ),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: (loading || busy) ? null : onCustomize,
+                      icon: const Icon(Icons.tune, size: 18),
+                      label: Text(l.customize),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Center(
+                    child: Text(
+                      l.quickBookHint,
+                      textAlign: TextAlign.center,
+                      style: text.bodySmall?.copyWith(color: Palette.inkFaint),
+                    ),
+                  ),
+                ],
               ],
             ),
-            const SizedBox(height: 10),
-            FilledButton(
-              onPressed: _slot == null || _busy ? null : _confirm,
-              style: FilledButton.styleFrom(
-                backgroundColor: Palette.gold,
-                foregroundColor: Palette.charcoal,
-                disabledBackgroundColor: Palette.border,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final String? trailing;
+  final bool muted;
+
+  const _SummaryRow({
+    required this.icon,
+    required this.text,
+    this.trailing,
+    this.muted = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: Palette.goldDark),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: t.bodyLarge?.copyWith(color: muted ? Palette.inkFaint : Palette.ink),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (trailing != null) Text(trailing!, style: t.titleMedium),
+      ],
+    );
+  }
+}
+
+// ---- Alternative shops ----
+
+class _OtherShopCard extends StatelessWidget {
+  final Pick pick;
+  final bool recommended;
+  final VoidCallback onTap;
+
+  const _OtherShopCard({
+    required this.pick,
+    required this.recommended,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
+    final shop = pick.shop;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: const BorderRadius.all(Radius.circular(8)),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Palette.card,
+            border: Border.all(color: Palette.border),
+            borderRadius: const BorderRadius.all(Radius.circular(8)),
+          ),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: const BorderRadius.all(Radius.circular(4)),
+                child: SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: ShopImage(url: shop.imageUrl, displayWidth: 56),
+                ),
               ),
-              child: Text(
-                _busy
-                    ? l.booking
-                    : _slot == null
-                        ? l.pickTime
-                        : l.confirmAt(clockTime(l, l.localeName, _slot!.startMinute)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (recommended) ...[
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.star, size: 11, color: Palette.goldDark),
+                          const SizedBox(width: 3),
+                          Text(
+                            l.recommendedBadge,
+                            style: text.labelSmall?.copyWith(color: Palette.goldDark, fontSize: 9),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                    ],
+                    Text(shop.name, style: text.titleMedium, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        RatingStars(rating: shop.ratingAvg, size: 12),
+                        if (pick.meters != null) ...[
+                          const SizedBox(width: 8),
+                          const Icon(Icons.near_me_outlined, size: 12, color: Palette.inkFaint),
+                          const SizedBox(width: 2),
+                          Text(distanceLabel(l, pick.meters!), style: text.bodySmall),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              const SizedBox(width: 8),
+              const Icon(Icons.chevron_right, size: 22, color: Palette.borderStrong),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-// ---- Widgets ----
+// ---- Shared bits ----
+
+/// Localized distance: "850 m" under a km, else "1.2 km".
+String distanceLabel(AppLocalizations l, double meters) {
+  if (meters < 1000) {
+    return l.distanceM(localizeDigits(meters.round().toString(), l.localeName));
+  }
+  final km = meters / 1000;
+  final s = km >= 10 ? km.round().toString() : km.toStringAsFixed(1);
+  return l.distanceKm(localizeDigits(s, l.localeName));
+}
+
+class _LoadingState extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const CircularProgressIndicator(),
+          const SizedBox(height: 16),
+          Text(l.findingNearby, style: Theme.of(context).textTheme.bodyMedium),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  final bool locationDenied;
+  final VoidCallback onBrowseAll;
+
+  const _EmptyState({required this.locationDenied, required this.onBrowseAll});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.location_searching, size: 40, color: Palette.inkFaint),
+            const SizedBox(height: 16),
+            Text(
+              locationDenied ? l.quickBookNoShops : l.noShopsInRadius,
+              textAlign: TextAlign.center,
+              style: text.bodyLarge,
+            ),
+            const SizedBox(height: 20),
+            OutlinedButton(onPressed: onBrowseAll, child: Text(l.browseAllShops)),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _LocationBanner extends StatelessWidget {
   final VoidCallback onRetry;
@@ -559,7 +789,6 @@ class _LocationBanner extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Palette.goldSoft.withValues(alpha: 0.35),
@@ -583,204 +812,6 @@ class _LocationBanner extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Compact selectable shop row; the recommended pick carries a gold badge.
-class _ShopPick extends StatelessWidget {
-  final ShopSummary shop;
-  final double? meters;
-  final bool recommended;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _ShopPick({
-    required this.shop,
-    required this.meters,
-    required this.recommended,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final l = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: const BorderRadius.all(Radius.circular(8)),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Palette.card,
-            border: Border.all(
-              color: selected ? Palette.charcoal : Palette.border,
-              width: selected ? 2 : 1,
-            ),
-            borderRadius: const BorderRadius.all(Radius.circular(8)),
-          ),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(4)),
-                child: SizedBox(
-                  width: 56,
-                  height: 56,
-                  child: ShopImage(url: shop.imageUrl, displayWidth: 56),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (recommended) ...[
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        color: Palette.charcoal,
-                        child: Text(
-                          l.recommendedBadge,
-                          style: text.labelSmall?.copyWith(
-                            color: Palette.goldSoft,
-                            fontSize: 9,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                    ],
-                    Text(
-                      shop.name,
-                      style: text.titleMedium,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 3),
-                    Row(
-                      children: [
-                        RatingStars(rating: shop.ratingAvg, size: 12),
-                        if (meters != null) ...[
-                          const SizedBox(width: 8),
-                          const Icon(Icons.near_me_outlined, size: 12, color: Palette.inkFaint),
-                          const SizedBox(width: 2),
-                          Text(_distanceLabel(l, meters!), style: text.bodySmall),
-                        ],
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(
-                selected ? Icons.check_circle : Icons.circle_outlined,
-                size: 22,
-                color: selected ? Palette.gold : Palette.borderStrong,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  static String _distanceLabel(AppLocalizations l, double meters) {
-    if (meters < 1000) {
-      return l.distanceM(localizeDigits(meters.round().toString(), l.localeName));
-    }
-    final km = meters / 1000;
-    final s = km >= 10 ? km.round().toString() : km.toStringAsFixed(1);
-    return l.distanceKm(localizeDigits(s, l.localeName));
-  }
-}
-
-class _DayChip extends StatelessWidget {
-  final String label;
-  final String sublabel;
-  final bool open;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  const _DayChip({
-    required this.label,
-    required this.sublabel,
-    required this.open,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final l = AppLocalizations.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: const BorderRadius.all(Radius.circular(4)),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? Palette.charcoal : Palette.card,
-          border: Border.all(color: selected ? Palette.charcoal : Palette.border),
-          borderRadius: const BorderRadius.all(Radius.circular(4)),
-        ),
-        // Closed days are dimmed with a translucent veil (see booking screen —
-        // cheaper than an Opacity widget).
-        foregroundDecoration: open
-            ? null
-            : const BoxDecoration(
-                color: Color(0xA6FAFAFA),
-                borderRadius: BorderRadius.all(Radius.circular(4)),
-              ),
-        child: Column(
-          children: [
-            Text(
-              label,
-              style: text.titleMedium?.copyWith(
-                color: selected ? Colors.white : Palette.ink,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              open ? sublabel : l.closed,
-              style: text.bodySmall?.copyWith(
-                color: selected ? Palette.goldSoft : Palette.inkFaint,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PillChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _PillChip({required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: const BorderRadius.all(Radius.circular(999)),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? Palette.charcoal : Palette.card,
-          border: Border.all(color: selected ? Palette.charcoal : Palette.borderStrong),
-          borderRadius: const BorderRadius.all(Radius.circular(999)),
-        ),
-        child: Text(
-          label,
-          style: text.labelLarge?.copyWith(
-            color: selected ? Palette.goldSoft : Palette.ink,
-            letterSpacing: 0.2,
-          ),
-        ),
       ),
     );
   }

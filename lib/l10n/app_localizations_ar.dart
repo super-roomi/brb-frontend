@@ -438,19 +438,40 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickBook => 'حجز سريع';
 
   @override
-  String get quickBookTitle => 'الحجز السريع';
+  String get quickBookSubtitle => 'أقرب الصالونات · حجز بنقرة واحدة';
 
   @override
-  String get quickBookSubtitle => 'أقرب الصالونات · أوقات المساء المتاحة';
+  String get quickBookTitle => 'الحجز السريع';
 
   @override
   String get quickBookNoShops => 'لا توجد صالونات متاحة للحجز السريع حالياً.';
 
   @override
-  String get nearestToYou => 'الأقرب إليك';
+  String get noShopsInRadius => 'لا توجد صالونات خلال ٣ كم منك.';
+
+  @override
+  String get browseAllShops => 'تصفّح كل الصالونات';
+
+  @override
+  String get findingNearby => 'جارٍ البحث عن صالونات قريبة منك…';
+
+  @override
+  String get youreBooking => 'أنت تحجز';
+
+  @override
+  String get otherShopsNearby => 'صالونات أخرى قريبة';
 
   @override
   String get recommendedBadge => 'موصى به';
+
+  @override
+  String get book => 'احجز';
+
+  @override
+  String get customize => 'تخصيص';
+
+  @override
+  String get quickBookHint => 'الحلاق يؤكّد طلبك.';
 
   @override
   String get locationOffBanner =>
@@ -477,17 +498,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dayAfterTomorrow => 'بعد غد';
-
-  @override
-  String get eveningTimes => 'الوقت · بعد ٥ مساءً';
-
-  @override
-  String get noEveningSlots =>
-      'لا أوقات متاحة بعد ٥ مساءً في هذا اليوم — نعرض كل الأوقات المتاحة.';
-
-  @override
-  String get showEarlierTimes => 'عرض أوقات أبكر';
-
-  @override
-  String get hideEarlierTimes => 'إخفاء الأوقات الأبكر';
 }

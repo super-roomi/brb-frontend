@@ -162,11 +162,18 @@
   "barberOfWeek": "حلاق الأسبوع",
 
   "quickBook": "حجز سريع",
+  "quickBookSubtitle": "أقرب الصالونات · حجز بنقرة واحدة",
   "quickBookTitle": "الحجز السريع",
-  "quickBookSubtitle": "أقرب الصالونات · أوقات المساء المتاحة",
   "quickBookNoShops": "لا توجد صالونات متاحة للحجز السريع حالياً.",
-  "nearestToYou": "الأقرب إليك",
+  "noShopsInRadius": "لا توجد صالونات خلال ٣ كم منك.",
+  "browseAllShops": "تصفّح كل الصالونات",
+  "findingNearby": "جارٍ البحث عن صالونات قريبة منك…",
+  "youreBooking": "أنت تحجز",
+  "otherShopsNearby": "صالونات أخرى قريبة",
   "recommendedBadge": "موصى به",
+  "book": "احجز",
+  "customize": "تخصيص",
+  "quickBookHint": "الحلاق يؤكّد طلبك.",
   "locationOffBanner": "الموقع غير مفعّل — نعرض أفضل الصالونات بدلاً من الأقرب.",
   "useMyLocation": "استخدم موقعي",
   "distanceKm": "{km} كم",
@@ -175,9 +182,5 @@
   "@distanceM": { "placeholders": { "m": {} } },
   "dayToday": "اليوم",
   "dayTomorrow": "غداً",
-  "dayAfterTomorrow": "بعد غد",
-  "eveningTimes": "الوقت · بعد ٥ مساءً",
-  "noEveningSlots": "لا أوقات متاحة بعد ٥ مساءً في هذا اليوم — نعرض كل الأوقات المتاحة.",
-  "showEarlierTimes": "عرض أوقات أبكر",
-  "hideEarlierTimes": "إخفاء الأوقات الأبكر"
+  "dayAfterTomorrow": "بعد غد"
 }

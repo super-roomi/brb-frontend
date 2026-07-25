@@ -439,20 +439,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickBook => 'Quick booking';
 
   @override
-  String get quickBookTitle => 'QUICK BOOKING';
+  String get quickBookSubtitle => 'Nearest shops · one-tap booking';
 
   @override
-  String get quickBookSubtitle => 'Nearest shops · free evening times';
+  String get quickBookTitle => 'QUICK BOOKING';
 
   @override
   String get quickBookNoShops =>
       'No shops available for quick booking right now.';
 
   @override
-  String get nearestToYou => 'NEAREST TO YOU';
+  String get noShopsInRadius => 'No barbershops within 3 km of you.';
+
+  @override
+  String get browseAllShops => 'BROWSE ALL SHOPS';
+
+  @override
+  String get findingNearby => 'Finding shops near you…';
+
+  @override
+  String get youreBooking => 'YOU\'RE BOOKING';
+
+  @override
+  String get otherShopsNearby => 'OTHER SHOPS NEARBY';
 
   @override
   String get recommendedBadge => 'RECOMMENDED';
+
+  @override
+  String get book => 'BOOK';
+
+  @override
+  String get customize => 'Customize';
+
+  @override
+  String get quickBookHint => 'The barber confirms your request.';
 
   @override
   String get locationOffBanner =>
@@ -479,17 +500,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayAfterTomorrow => 'After tomorrow';
-
-  @override
-  String get eveningTimes => 'TIME · AFTER 5 PM';
-
-  @override
-  String get noEveningSlots =>
-      'No free times after 5 PM this day — showing all available times.';
-
-  @override
-  String get showEarlierTimes => 'Show earlier times';
-
-  @override
-  String get hideEarlierTimes => 'Hide earlier times';
 }

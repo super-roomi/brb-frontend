@@ -892,17 +892,17 @@ abstract class AppLocalizations {
   /// **'Quick booking'**
   String get quickBook;
 
+  /// No description provided for @quickBookSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest shops · one-tap booking'**
+  String get quickBookSubtitle;
+
   /// No description provided for @quickBookTitle.
   ///
   /// In en, this message translates to:
   /// **'QUICK BOOKING'**
   String get quickBookTitle;
-
-  /// No description provided for @quickBookSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearest shops · free evening times'**
-  String get quickBookSubtitle;
 
   /// No description provided for @quickBookNoShops.
   ///
@@ -910,17 +910,59 @@ abstract class AppLocalizations {
   /// **'No shops available for quick booking right now.'**
   String get quickBookNoShops;
 
-  /// No description provided for @nearestToYou.
+  /// No description provided for @noShopsInRadius.
   ///
   /// In en, this message translates to:
-  /// **'NEAREST TO YOU'**
-  String get nearestToYou;
+  /// **'No barbershops within 3 km of you.'**
+  String get noShopsInRadius;
+
+  /// No description provided for @browseAllShops.
+  ///
+  /// In en, this message translates to:
+  /// **'BROWSE ALL SHOPS'**
+  String get browseAllShops;
+
+  /// No description provided for @findingNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding shops near you…'**
+  String get findingNearby;
+
+  /// No description provided for @youreBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'YOU\'RE BOOKING'**
+  String get youreBooking;
+
+  /// No description provided for @otherShopsNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'OTHER SHOPS NEARBY'**
+  String get otherShopsNearby;
 
   /// No description provided for @recommendedBadge.
   ///
   /// In en, this message translates to:
   /// **'RECOMMENDED'**
   String get recommendedBadge;
+
+  /// No description provided for @book.
+  ///
+  /// In en, this message translates to:
+  /// **'BOOK'**
+  String get book;
+
+  /// No description provided for @customize.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize'**
+  String get customize;
+
+  /// No description provided for @quickBookHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The barber confirms your request.'**
+  String get quickBookHint;
 
   /// No description provided for @locationOffBanner.
   ///
@@ -963,30 +1005,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'After tomorrow'**
   String get dayAfterTomorrow;
-
-  /// No description provided for @eveningTimes.
-  ///
-  /// In en, this message translates to:
-  /// **'TIME · AFTER 5 PM'**
-  String get eveningTimes;
-
-  /// No description provided for @noEveningSlots.
-  ///
-  /// In en, this message translates to:
-  /// **'No free times after 5 PM this day — showing all available times.'**
-  String get noEveningSlots;
-
-  /// No description provided for @showEarlierTimes.
-  ///
-  /// In en, this message translates to:
-  /// **'Show earlier times'**
-  String get showEarlierTimes;
-
-  /// No description provided for @hideEarlierTimes.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide earlier times'**
-  String get hideEarlierTimes;
 }
 
 class _AppLocalizationsDelegate

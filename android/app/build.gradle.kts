@@ -19,6 +19,17 @@ if (hasReleaseKeystore) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
 
+// The applicationId (the package name Play identifies the app by) can be
+// overridden at build time WITHOUT editing source. The Play Console listing
+// uses "com.maqast.maqast" while the default here stays the original id, so a
+// release build just sets the env var:
+//   APP_ID=com.maqast.maqast flutter build appbundle --release
+// (google-services.json already has a client for both ids, so FCM builds either
+// way.) A -PappId=... Gradle property also works for direct ./gradlew builds.
+val appId = System.getenv("APP_ID")
+    ?: (project.findProperty("appId") as String?)
+    ?: "com.barberapp.barber_mobile"
+
 android {
     namespace = "com.barberapp.barber_mobile"
     compileSdk = flutter.compileSdkVersion
@@ -34,7 +45,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.barberapp.barber_mobile"
+        // Defaults to com.barberapp.barber_mobile; override with the APP_ID env
+        // var (see top of file) e.g. for the com.maqast.maqast Play build.
+        applicationId = appId
         // minSdk 24 (Android 7.0) comes from the Flutter default and satisfies
         // every plugin in use (flutter_secure_storage needs 23+).
         minSdk = flutter.minSdkVersion

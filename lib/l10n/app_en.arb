@@ -162,11 +162,18 @@
   "barberOfWeek": "Barber of the Week",
 
   "quickBook": "Quick booking",
+  "quickBookSubtitle": "Nearest shops · one-tap booking",
   "quickBookTitle": "QUICK BOOKING",
-  "quickBookSubtitle": "Nearest shops · free evening times",
   "quickBookNoShops": "No shops available for quick booking right now.",
-  "nearestToYou": "NEAREST TO YOU",
+  "noShopsInRadius": "No barbershops within 3 km of you.",
+  "browseAllShops": "BROWSE ALL SHOPS",
+  "findingNearby": "Finding shops near you…",
+  "youreBooking": "YOU'RE BOOKING",
+  "otherShopsNearby": "OTHER SHOPS NEARBY",
   "recommendedBadge": "RECOMMENDED",
+  "book": "BOOK",
+  "customize": "Customize",
+  "quickBookHint": "The barber confirms your request.",
   "locationOffBanner": "Location is off — showing top shops instead of the nearest.",
   "useMyLocation": "USE MY LOCATION",
   "distanceKm": "{km} km",
@@ -175,9 +182,5 @@
   "@distanceM": { "placeholders": { "m": {} } },
   "dayToday": "Today",
   "dayTomorrow": "Tomorrow",
-  "dayAfterTomorrow": "After tomorrow",
-  "eveningTimes": "TIME · AFTER 5 PM",
-  "noEveningSlots": "No free times after 5 PM this day — showing all available times.",
-  "showEarlierTimes": "Show earlier times",
-  "hideEarlierTimes": "Hide earlier times"
+  "dayAfterTomorrow": "After tomorrow"
 }

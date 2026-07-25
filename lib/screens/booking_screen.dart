@@ -12,21 +12,34 @@ import '../theme.dart';
 
 class BookingScreen extends StatefulWidget {
   final ShopDetail shop;
+  // Optional preselection carried in from quick booking's "Customize" action,
+  // so the customize screen opens exactly where the express flow left off.
+  final Service? initialService;
+  final DateTime? initialDate;
+  final int? initialStartMinute;
 
-  const BookingScreen({super.key, required this.shop});
+  const BookingScreen({
+    super.key,
+    required this.shop,
+    this.initialService,
+    this.initialDate,
+    this.initialStartMinute,
+  });
 
   @override
   State<BookingScreen> createState() => _BookingScreenState();
 }
 
 class _BookingScreenState extends State<BookingScreen> {
-  late Service _service = widget.shop.services.first;
-  late DateTime _date = _firstOpenDate();
+  late Service _service = widget.initialService ?? widget.shop.services.first;
+  late DateTime _date = widget.initialDate ?? _firstOpenDate();
   // null = any available barber.
   String? _barberId;
   Slot? _slot;
   Future<List<Slot>>? _slotsFuture;
   bool _busy = false;
+  // One-shot: preselect this start time once the first slot list loads.
+  int? _pendingStartMinute;
 
   /// Days the shop opens at all, used to disable closed dates in the strip.
   late final Set<int> _openWeekdays =
@@ -35,6 +48,7 @@ class _BookingScreenState extends State<BookingScreen> {
   @override
   void initState() {
     super.initState();
+    _pendingStartMinute = widget.initialStartMinute;
     _loadSlots();
   }
 
@@ -56,14 +70,30 @@ class _BookingScreenState extends State<BookingScreen> {
       '${_date.day.toString().padLeft(2, '0')}';
 
   void _loadSlots() {
+    final future = Repository.instance.availability(
+      shopId: widget.shop.id,
+      serviceId: _service.id,
+      date: _dateParam,
+      barberId: _barberId,
+    );
+    // If quick booking handed us a start time, preselect it once its slot list
+    // arrives (one-shot — cleared so later reloads don't re-apply it).
+    final pending = _pendingStartMinute;
+    if (pending != null) {
+      future.then((slots) {
+        if (!mounted) return;
+        for (final s in slots) {
+          if (s.startMinute == pending) {
+            setState(() => _slot = s);
+            break;
+          }
+        }
+      }).catchError((_) {});
+      _pendingStartMinute = null;
+    }
     setState(() {
       _slot = null;
-      _slotsFuture = Repository.instance.availability(
-        shopId: widget.shop.id,
-        serviceId: _service.id,
-        date: _dateParam,
-        barberId: _barberId,
-      );
+      _slotsFuture = future;
     });
   }
 

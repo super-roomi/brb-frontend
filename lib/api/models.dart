@@ -64,12 +64,16 @@ class Service {
   final String name;
   final int durationMin;
   final int price;
+  // The standard "Haircut & Beard Trim" combo every shop carries; quick
+  // booking preselects it.
+  final bool isStandard;
 
   const Service({
     required this.id,
     required this.name,
     required this.durationMin,
     required this.price,
+    this.isStandard = false,
   });
 
   factory Service.fromJson(Map<String, dynamic> json) => Service(
@@ -77,6 +81,7 @@ class Service {
         name: json['name'] as String,
         durationMin: json['durationMin'] as int,
         price: json['price'] as int,
+        isStandard: json['isStandard'] as bool? ?? false,
       );
 }
 

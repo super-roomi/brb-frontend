@@ -443,21 +443,41 @@ class AppLocalizationsCkb extends AppLocalizations {
   String get quickBook => 'حیجزی خێرا';
 
   @override
-  String get quickBookTitle => 'حیجزی خێرا';
+  String get quickBookSubtitle => 'نزیکترین دووکانەکان · حیجز بە یەک نەقاندن';
 
   @override
-  String get quickBookSubtitle =>
-      'نزیکترین دووکانەکان · کاتە بەردەستەکانی ئێوارە';
+  String get quickBookTitle => 'حیجزی خێرا';
 
   @override
   String get quickBookNoShops =>
       'هیچ دووکانێک بەردەست نیە بۆ حیجزی خێرا لە ئێستادا.';
 
   @override
-  String get nearestToYou => 'نزیکترین بۆ تۆ';
+  String get noShopsInRadius => 'هیچ دووکانێکی سەرتاشی نیە لە ناو ٣ کم لێت.';
+
+  @override
+  String get browseAllShops => 'هەموو دووکانەکان ببینە';
+
+  @override
+  String get findingNearby => 'گەڕان بۆ دووکانی نزیک لێت…';
+
+  @override
+  String get youreBooking => 'تۆ حیجز دەکەیت';
+
+  @override
+  String get otherShopsNearby => 'دووکانی تری نزیک';
 
   @override
   String get recommendedBadge => 'پێشنیارکراو';
+
+  @override
+  String get book => 'حیجز بکە';
+
+  @override
+  String get customize => 'کڕیارخوازکردن';
+
+  @override
+  String get quickBookHint => 'سەرتاشەکە داواکارییەکەت پەسەند دەکات.';
 
   @override
   String get locationOffBanner =>
@@ -484,17 +504,4 @@ class AppLocalizationsCkb extends AppLocalizations {
 
   @override
   String get dayAfterTomorrow => 'دووسبەی';
-
-  @override
-  String get eveningTimes => 'کات · دوای ٥ی ئێوارە';
-
-  @override
-  String get noEveningSlots =>
-      'هیچ کاتێکی بەردەست نیە دوای ٥ی ئێوارە لەم ڕۆژە — هەموو کاتە بەردەستەکان پیشان دەدرێن.';
-
-  @override
-  String get showEarlierTimes => 'کاتە زووترەکان پیشان بدە';
-
-  @override
-  String get hideEarlierTimes => 'کاتە زووترەکان بشارەوە';
 }
