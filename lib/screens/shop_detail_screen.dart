@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:simple_icons/simple_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api/models.dart';
 import '../api/repository.dart';
-import '../format.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n_helpers.dart';
 import '../theme.dart';
@@ -12,6 +13,7 @@ import '../widgets/rating_stars.dart';
 import '../widgets/shop_image.dart';
 import '../widgets/shop_map.dart';
 import 'booking_screen.dart';
+import 'double_booking_screen.dart';
 import 'review_screen.dart';
 
 class ShopDetailScreen extends StatefulWidget {
@@ -76,8 +78,26 @@ class _ShopDetailBody extends StatelessWidget {
               SliverAppBar(
                 expandedHeight: 260,
                 pinned: true,
+                // Solid dark bar so the white title stays readable once the
+                // image scrolls away and the bar collapses.
+                backgroundColor: Palette.charcoal,
+                foregroundColor: Colors.white,
                 leading: const _CircleBack(),
                 flexibleSpace: FlexibleSpaceBar(
+                  centerTitle: false,
+                  // Clears the back button when collapsed; the title scales up
+                  // over the image when expanded and shrinks into the bar as the
+                  // page scrolls, so the shop name is always in view.
+                  titlePadding: const EdgeInsetsDirectional.only(start: 54, bottom: 15, end: 16),
+                  title: Text(
+                    shop.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.titleMedium?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   background: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -112,8 +132,6 @@ class _ShopDetailBody extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                       ],
-                      Text(shop.name, style: text.headlineMedium),
-                      const SizedBox(height: 8),
                       Row(
                         children: [
                           const Icon(Icons.place_outlined, size: 16, color: Palette.inkFaint),
@@ -154,7 +172,6 @@ class _ShopDetailBody extends StatelessWidget {
                         ShopMap(
                           latitude: shop.latitude!,
                           longitude: shop.longitude!,
-                          shopName: shop.name,
                         ),
                       ],
                       if (shop.social.hasAny) ...[
@@ -335,11 +352,12 @@ class _SocialLinks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Real brand glyphs from Simple Icons instead of generic Material stand-ins.
     final entries = <(IconData, String)>[
-      if (social.instagram != null) (Icons.camera_alt_outlined, social.instagram!),
-      if (social.facebook != null) (Icons.facebook, social.facebook!),
-      if (social.tiktok != null) (Icons.music_note, social.tiktok!),
-      if (social.snapchat != null) (Icons.chat_bubble_outline, social.snapchat!),
+      if (social.instagram != null) (SimpleIcons.instagram, social.instagram!),
+      if (social.facebook != null) (SimpleIcons.facebook, social.facebook!),
+      if (social.tiktok != null) (SimpleIcons.tiktok, social.tiktok!),
+      if (social.snapchat != null) (SimpleIcons.snapchat, social.snapchat!),
     ];
     return Wrap(
       spacing: 10,
@@ -372,6 +390,7 @@ class _ReviewTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: const BoxDecoration(
@@ -390,7 +409,7 @@ class _ReviewTile extends StatelessWidget {
           const SizedBox(height: 6),
           Text(review.comment, style: text.bodyMedium),
           const SizedBox(height: 6),
-          Text(formatDateShort(review.createdAt), style: text.bodySmall),
+          Text(localizedDateShort(l, review.createdAt), style: text.bodySmall),
         ],
       ),
     );
@@ -405,18 +424,130 @@ class BookNowBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    // Offer "book for two" only where the shop runs the bring-a-friend promo,
+    // so the option never appears when it could not earn a discount.
+    final showDouble = shop.referralDiscount > 0;
+    // top:false — this bar sits at the BOTTOM of the screen, but SafeArea reads
+    // the whole screen's padding, so with the default top:true it would pad the
+    // bar by the status-bar height (~47px) and give it a "large forehead". We
+    // only want the bottom inset (home indicator) guarded here.
     return SafeArea(
+      top: false,
       minimum: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-      child: FilledButton.icon(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => BookingScreen(shop: shop)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // The bring-a-friend offer is a limited deal, so it gets its own
+          // promo banner rather than a second button that reads as permanent
+          // chrome — a dark card, a "LIMITED DEAL" tag, and the saving spelled
+          // out on its own line so nothing is clipped.
+          if (showDouble) ...[
+            _DoubleDealBanner(shop: shop),
+            const SizedBox(height: 10),
+          ],
+          FilledButton.icon(
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => BookingScreen(shop: shop)),
+              );
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: Palette.gold,
+              foregroundColor: Palette.charcoal,
+              minimumSize: const Size.fromHeight(50),
+            ),
+            icon: const Icon(Icons.calendar_month_outlined, size: 20),
+            label: Text(l.bookNow),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The "book for two" bring-a-friend offer, styled as a temporary promotion.
+class _DoubleDealBanner extends StatelessWidget {
+  final ShopDetail shop;
+
+  const _DoubleDealBanner({required this.shop});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final amount = money(l, l.localeName, shop.referralDiscount);
+    return Material(
+      color: Palette.charcoal,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.lightImpact();
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => DoubleBookingScreen(shop: shop)),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Palette.gold,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.group, color: Palette.charcoal, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          l.bookForTwo,
+                          style: text.titleMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Palette.gold,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          child: Text(
+                            l.limitedDeal,
+                            style: text.labelSmall?.copyWith(
+                              color: Palette.charcoal,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.3,
+                              fontSize: 10,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      l.bookForTwoBanner(amount),
+                      style: text.bodySmall?.copyWith(color: Palette.goldSoft),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: Palette.goldSoft),
+            ],
+          ),
         ),
-        style: FilledButton.styleFrom(
-          backgroundColor: Palette.gold,
-          foregroundColor: Palette.charcoal,
-        ),
-        icon: const Icon(Icons.calendar_month_outlined, size: 20),
-        label: Text(AppLocalizations.of(context).bookNow),
       ),
     );
   }

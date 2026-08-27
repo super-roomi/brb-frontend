@@ -11,26 +11,40 @@ import '../theme.dart';
 class ShopMap extends StatelessWidget {
   final double latitude;
   final double longitude;
-  final String shopName;
 
   const ShopMap({
     super.key,
     required this.latitude,
     required this.longitude,
-    required this.shopName,
   });
 
   Future<void> _openExternal() async {
-    // geo: works on Android; Apple Maps URL covers iOS. Try geo first, fall
-    // back to the universal Apple/Google links.
-    final geo = Uri.parse('geo:$latitude,$longitude?q=$latitude,$longitude(${Uri.encodeComponent(shopName)})');
-    if (await canLaunchUrl(geo)) {
-      await launchUrl(geo);
-      return;
+    final ll = '$latitude,$longitude';
+    // Preference order — the first the device can actually open wins:
+    //   1. Waze (both platforms) — the default.
+    //   2. Google Maps' own iOS scheme. canLaunchUrl is false for it on Android
+    //      (no such scheme there), so this is skipped and the universal link
+    //      below handles Android.
+    //   3. Google Maps universal link — opens the Google Maps app when it's
+    //      installed (an app link on Android, a universal link on iOS) and its
+    //      website otherwise, so there's always somewhere to land.
+    //
+    // canLaunchUrl only reports the app schemes correctly because the platform
+    // manifests declare them (Android <queries>, iOS LSApplicationQueriesSchemes);
+    // without those it returns false even when the app is installed.
+    for (final uri in [
+      Uri.parse('waze://?ll=$ll&navigate=yes'),
+      Uri.parse('comgooglemaps://?q=$ll'),
+    ]) {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+        return;
+      }
     }
-    final apple = Uri.parse(
-        'https://maps.apple.com/?q=${Uri.encodeComponent(shopName)}&ll=$latitude,$longitude');
-    await launchUrl(apple, mode: LaunchMode.externalApplication);
+    await launchUrl(
+      Uri.parse('https://www.google.com/maps/search/?api=1&query=$ll'),
+      mode: LaunchMode.externalApplication,
+    );
   }
 
   @override

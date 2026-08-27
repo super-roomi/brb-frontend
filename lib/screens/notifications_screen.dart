@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../api/models.dart';
 import '../api/repository.dart';
-import '../format.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n_helpers.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
 
@@ -57,6 +57,7 @@ class _NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
     final accepted = n.type == 'BOOKING_ACCEPTED';
     return Card(
       child: Padding(
@@ -82,7 +83,7 @@ class _NotificationTile extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(n.body, style: text.bodyMedium),
                   const SizedBox(height: 6),
-                  Text(formatDateShort(n.createdAt), style: text.bodySmall),
+                  Text(localizedDateShort(l, n.createdAt), style: text.bodySmall),
                 ],
               ),
             ),

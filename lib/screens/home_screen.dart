@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../api/models.dart';
 import '../api/repository.dart';
 import '../l10n/app_localizations.dart';
+import '../services/location.dart';
 import '../state/auth_controller.dart';
 import '../state/home_greeting.dart';
 import '../theme.dart';
@@ -24,22 +25,40 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
   Timer? _debounce;
-  List<City>? _cities;
-  String? _cityId; // null = all cities
-  late Future<List<ShopSummary>> _shopsFuture = _load();
+  // The user's city, resolved once from GPS on first load (the nearest shop's
+  // city). Null means location was unavailable — the list then falls back to
+  // all cities, exactly as before the pills were removed.
+  String? _cityId;
+  late Future<List<ShopSummary>> _shopsFuture = _loadForCity();
   // Barber of the Week band (curated top picks); empty most of the time.
   late Future<List<ShopSummary>> _botwFuture = Repository.instance.shopsOfTheWeek();
 
-  Future<List<ShopSummary>> _load() =>
-      Repository.instance.shops(cityId: _cityId, search: _searchController.text.trim());
-
-  @override
-  void initState() {
-    super.initState();
-    Repository.instance.cities().then((cities) {
-      if (mounted) setState(() => _cities = cities);
-    }).catchError((_) {});
+  // First load: figure out which city the user is in from their location, then
+  // fetch that city's shops. Search and pull-to-refresh reuse the resolved
+  // city via _load(), so GPS is only read once.
+  Future<List<ShopSummary>> _loadForCity() async {
+    final pos = await currentPosition();
+    if (pos != null) {
+      try {
+        // The nearest live shop's city is the user's city. radiusKm is at the
+        // server's max so a user far from any shop still resolves to the
+        // closest city rather than nothing.
+        final nearest = await Repository.instance.nearbyShops(
+          lat: pos.latitude,
+          lng: pos.longitude,
+          radiusKm: 100,
+          limit: 1,
+        );
+        if (nearest.isNotEmpty) _cityId = nearest.first.city.id;
+      } catch (_) {
+        // Resolution failed — leave _cityId null and show all cities.
+      }
+    }
+    return _load();
   }
+
+  Future<List<ShopSummary>> _load() => Repository.instance
+      .shops(cityId: _cityId, search: _searchController.text.trim());
 
   @override
   void dispose() {
@@ -117,18 +136,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         prefixIcon: const Icon(Icons.search, color: Palette.inkFaint),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    if (_cities != null)
-                      SizedBox(
-                        height: 38,
-                        child: ListView(
-                          scrollDirection: Axis.horizontal,
-                          children: [
-                            _cityChip(null, l.allCities),
-                            for (final city in _cities!) _cityChip(city.id, city.name),
-                          ],
-                        ),
-                      ),
                     const SizedBox(height: 16),
                     // Express path: nearest shops + tonight's free slots,
                     // everything preselected. The gold accent marks it as a
@@ -221,21 +228,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _cityChip(String? id, String label) {
-    final selected = _cityId == id;
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: selected,
-        labelStyle: TextStyle(color: selected ? Colors.white : Palette.ink),
-        onSelected: (_) {
-          setState(() => _cityId = id);
-          _refresh();
-        },
-      ),
-    );
-  }
 }
 
 /// Charcoal banner card that opens the express quick-booking flow.

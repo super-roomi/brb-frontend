@@ -8,19 +8,7 @@ String formatPrice(int amount) => '${_priceFormat.format(amount)} IQD';
 DateTime shopWallTime(DateTime utc, int utcOffsetMinutes) =>
     utc.toUtc().add(Duration(minutes: utcOffsetMinutes));
 
-String formatShopTime(DateTime utc, int utcOffsetMinutes) {
-  final wall = shopWallTime(utc, utcOffsetMinutes);
-  return DateFormat('EEE, d MMM · h:mm a').format(wall);
-}
-
-String formatDateShort(DateTime d) => DateFormat('d MMM yyyy').format(d);
-
-const weekdayNames = [
-  'Sunday',
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-];
+// Date formatting that involves weekday or month NAMES lives in l10n_helpers.dart
+// (localizedShopDateTime / localizedDateShort), not here: `intl` has no Kurdish
+// data and would render those names in Arabic. Anything in this file must stay
+// language-neutral (numbers, offsets) so it can't reintroduce that bug.

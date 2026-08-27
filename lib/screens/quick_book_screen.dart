@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:latlong2/latlong.dart';
+
+import '../services/location.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
 import '../api/repository.dart';
-import '../format.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n_helpers.dart';
 import '../state/refresh.dart';
 import '../theme.dart';
+import '../widgets/booked_dialog.dart';
 import '../widgets/rating_stars.dart';
 import '../widgets/shop_image.dart';
 import 'booking_screen.dart';
@@ -92,30 +93,27 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
       _error = null;
     });
     try {
-      final shopsFuture = Repository.instance.shops(pageSize: 50);
       final position = await _locate();
-      final shops = await shopsFuture;
       if (!mounted) return;
 
       List<Pick> picks;
       if (position != null) {
-        const distance = Distance();
-        final here = LatLng(position.latitude, position.longitude);
-        // Only shops within the radius, nearest first.
-        picks = <Pick>[
-          for (final s in shops.where((s) => s.hasLocation))
-            (
-              shop: s,
-              meters: distance.as(LengthUnit.Meter, here, LatLng(s.latitude!, s.longitude!)),
-            ),
-        ]
-            .where((p) => p.meters! <= _radiusMeters)
-            .toList()
-          ..sort((a, b) => a.meters!.compareTo(b.meters!));
-        picks = picks.take(_pickCount).toList();
+        // Distance is measured in the database now: the old version pulled a
+        // page of shops and ranked them on-device, which only ever considered
+        // whichever shops that page happened to contain.
+        final nearby = await Repository.instance.nearbyShops(
+          lat: position.latitude,
+          lng: position.longitude,
+          radiusKm: _radiusMeters / 1000,
+          limit: _pickCount,
+        );
+        if (!mounted) return;
+        picks = [for (final s in nearby) (shop: s, meters: s.distanceMeters)];
       } else {
         // Location unavailable: can't measure a radius, so fall back to the
         // strongest placements (tier, then rating) and flag the banner.
+        final shops = await Repository.instance.shops(pageSize: 50);
+        if (!mounted) return;
         final sorted = [...shops]..sort((a, b) {
             final tier = b.tierRank.compareTo(a.tierRank);
             return tier != 0 ? tier : b.ratingAvg.compareTo(a.ratingAvg);
@@ -157,36 +155,12 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
     return best;
   }
 
-  /// Best-effort position: last known first (instant), then a coarse fresh fix.
-  /// Any denial/timeout returns null and flags the banner.
+  /// Best-effort position via the shared location service; a null result
+  /// (services off, denied, or timed out) flags the banner.
   Future<Position?> _locate() async {
-    try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        _locationDenied = true;
-        return null;
-      }
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        _locationDenied = true;
-        return null;
-      }
-      _locationDenied = false;
-      final last = await Geolocator.getLastKnownPosition();
-      if (last != null) return last;
-      return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 8),
-        ),
-      );
-    } catch (_) {
-      _locationDenied = true;
-      return null;
-    }
+    final pos = await currentPosition();
+    _locationDenied = pos == null;
+    return pos;
   }
 
   // ---- Preselect service + time for a shop ----
@@ -320,14 +294,14 @@ class _QuickBookScreenState extends State<QuickBookScreen> {
       if (!mounted) return;
       await showDialog<void>(
         context: context,
-        builder: (context) => _BookedDialog(reservation: reservation),
+        builder: (context) => BookedDialog(reservation: reservation),
       );
       if (mounted) Navigator.of(context).pop();
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      context.showErrorSnackBar(localizedError(AppLocalizations.of(context), e));
       // The chosen time was just taken — recompute the next free one in place.
-      if (e.code == 'SLOT_TAKEN') {
+      if (e.code == errCodeSlotTaken) {
         final shop = _selected?.shop;
         if (shop != null) _selectShop(shop);
       }
@@ -841,61 +815,3 @@ class _ErrorRetry extends StatelessWidget {
   }
 }
 
-class _BookedDialog extends StatelessWidget {
-  final Reservation reservation;
-
-  const _BookedDialog({required this.reservation});
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final l = AppLocalizations.of(context);
-    final pending = reservation.status == 'PENDING';
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircleAvatar(
-              radius: 28,
-              backgroundColor: Palette.gold,
-              child: Icon(Icons.check, size: 32, color: Palette.charcoal),
-            ),
-            const SizedBox(height: 16),
-            Text(l.booked, style: text.headlineSmall),
-            const SizedBox(height: 8),
-            Text(
-              '${reservation.service.name}\n${reservation.shop.name}\n'
-              '${reservation.barber != null ? '${l.withBarber(reservation.barber!.name)}\n' : ''}'
-              '${formatShopTime(reservation.startsAt, reservation.shop.utcOffsetMinutes)}',
-              textAlign: TextAlign.center,
-              style: text.bodyMedium,
-            ),
-            if (pending) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Palette.goldSoft.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  l.awaitingApproval,
-                  textAlign: TextAlign.center,
-                  style: text.bodySmall?.copyWith(color: Palette.goldDark),
-                ),
-              ),
-            ],
-            const SizedBox(height: 20),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l.actionDone),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

@@ -4,6 +4,7 @@ import '../api/api_client.dart';
 import '../api/models.dart';
 import '../api/repository.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n_helpers.dart';
 import '../theme.dart';
 import '../widgets/rating_stars.dart';
 
@@ -47,7 +48,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      setState(() => _error = e.message);
+      setState(() => _error = localizedError(AppLocalizations.of(context), e));
     } catch (_) {
       setState(() => _error = AppLocalizations.of(context).serverUnreachable);
     } finally {

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
@@ -10,6 +9,7 @@ import '../l10n_helpers.dart';
 import '../state/refresh.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
+import '../widgets/booking_status.dart';
 import 'notifications_screen.dart';
 
 class MyBookingsScreen extends StatefulWidget {
@@ -67,7 +67,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
           l.cancelBookingBody(
             reservation.service.name,
             reservation.shop.name,
-            formatShopTime(reservation.startsAt, reservation.shop.utcOffsetMinutes),
+            localizedShopDateTime(l, reservation.startsAt, reservation.shop.utcOffsetMinutes),
           ),
         ),
         actions: [
@@ -88,7 +88,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
       _reload();
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      context.showErrorSnackBar(localizedError(AppLocalizations.of(context), e));
     }
   }
 
@@ -165,18 +165,211 @@ class _BookingList extends StatelessWidget {
           onRetry: onReload,
           isEmpty: (r) => r.isEmpty,
           emptyMessage: emptyMessage,
-          builder: (reservations) => ListView.separated(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(20),
-            itemCount: reservations.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, i) => _BookingTile(
-              reservation: reservations[i],
-              onCancel: onCancel,
-            ),
-          ),
+          builder: (reservations) {
+            // A "book for two" double is two reservations sharing a groupId.
+            // Collapse them into a single card so the customer sees one deal
+            // booking, not two near-identical rows.
+            final groups = _groupBookings(reservations);
+            return ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(20),
+              itemCount: groups.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (context, i) {
+                final group = groups[i];
+                return group.length == 2
+                    ? _DoubleTile(cuts: group, onCancel: onCancel)
+                    : _BookingTile(reservation: group.first, onCancel: onCancel);
+              },
+            );
+          },
         ),
       ),
+    );
+  }
+}
+
+/// Collapses reservations into display groups: the two cuts of a "book for two"
+/// double (same groupId) become one group; every other booking is its own.
+/// Order is preserved by first appearance.
+List<List<Reservation>> _groupBookings(List<Reservation> items) {
+  final groups = <List<Reservation>>[];
+  final indexByGroup = <String, int>{};
+  for (final r in items) {
+    final g = r.groupId;
+    if (g == null) {
+      groups.add([r]);
+      continue;
+    }
+    final at = indexByGroup[g];
+    if (at == null) {
+      indexByGroup[g] = groups.length;
+      groups.add([r]);
+    } else {
+      groups[at].add(r);
+    }
+  }
+  return groups;
+}
+
+/// One card for a "book for two" double: both cuts, the deal label, and the
+/// combined price. Cancelling cancels the whole group (the backend does that
+/// when either cut is cancelled).
+class _DoubleTile extends StatelessWidget {
+  final List<Reservation> cuts;
+  final Future<void> Function(Reservation)? onCancel;
+
+  const _DoubleTile({required this.cuts, required this.onCancel});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
+    // The initiator's own cut has no guest name; the friend's carries one.
+    final yours = cuts.firstWhere((c) => c.guestName == null, orElse: () => cuts.first);
+    final friend = cuts.firstWhere((c) => c.guestName != null, orElse: () => cuts.last);
+    // The card leads with whichever cut is earlier in the day.
+    final lead = cuts.reduce((a, b) => a.startsAt.isBefore(b.startsAt) ? a : b);
+    final c = statusColors(lead.status);
+    final cancellable = onCancel != null &&
+        (lead.status == 'CONFIRMED' || lead.status == 'PENDING');
+    final original = cuts.fold<int>(0, (sum, r) => sum + r.service.price);
+    final payable = cuts.fold<int>(0, (sum, r) => sum + r.payableAmount);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _DatePanel(reservation: lead, colors: c),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        StatusPill(status: lead.status, colors: c),
+                        const SizedBox(width: 8),
+                        const Spacer(),
+                        Text(
+                          money(l, l.localeName, original),
+                          style: text.bodySmall?.copyWith(
+                            color: Palette.inkFaint,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          money(l, l.localeName, payable),
+                          style: text.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: Palette.goldDark,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    // The temporary-deal label, so it's unmistakable this booking
+                    // came from a promotion.
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: Palette.goldSoft,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.group, size: 13, color: Palette.goldDark),
+                          const SizedBox(width: 5),
+                          Text(
+                            l.doubleDealLabel,
+                            style: text.labelSmall?.copyWith(
+                              color: Palette.goldDark,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(lead.shop.name, style: text.titleLarge),
+                    if (lead.barber != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        l.withBarber(lead.barber!.name),
+                        style: text.bodyMedium?.copyWith(color: Palette.inkSoft),
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    // The two cuts, labelled so the barber-facing guest name and
+                    // the customer's own cut are both clear.
+                    _DoubleCutLine(who: l.yourCutLabel, service: yours.service.name),
+                    const SizedBox(height: 2),
+                    _DoubleCutLine(
+                      who: friend.guestName ?? l.friendsCut,
+                      service: friend.service.name,
+                    ),
+                    if (cancellable) ...[
+                      const SizedBox(height: 12),
+                      const Divider(height: 1),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton.icon(
+                          onPressed: () => onCancel!(lead),
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                          label: Text(l.cancelBookingConfirm),
+                          style: TextButton.styleFrom(foregroundColor: Palette.error),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DoubleCutLine extends StatelessWidget {
+  final String who;
+  final String service;
+
+  const _DoubleCutLine({required this.who, required this.service});
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        const Icon(Icons.content_cut, size: 13, color: Palette.inkFaint),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '$who · ',
+                  style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                TextSpan(
+                  text: service,
+                  style: text.bodyMedium?.copyWith(color: Palette.inkFaint),
+                ),
+              ],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -185,13 +378,16 @@ class _BookingTile extends StatelessWidget {
   final Reservation reservation;
   final Future<void> Function(Reservation)? onCancel;
 
-  const _BookingTile({required this.reservation, required this.onCancel});
+  const _BookingTile({
+    required this.reservation,
+    required this.onCancel,
+  });
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
-    final c = _statusColors(reservation.status);
+    final c = statusColors(reservation.status);
     final cancellable = onCancel != null &&
         (reservation.status == 'CONFIRMED' || reservation.status == 'PENDING');
 
@@ -214,12 +410,28 @@ class _BookingTile extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        _StatusPill(status: reservation.status, colors: c),
+                        StatusPill(status: reservation.status, colors: c),
                         const SizedBox(width: 8),
                         const Spacer(),
+                        // With a referral discount the original is struck
+                        // through beside what is actually due, so the saving is
+                        // visible rather than just a smaller number.
+                        if (reservation.hasDiscount) ...[
+                          Text(
+                            money(l, l.localeName, reservation.service.price),
+                            style: text.bodySmall?.copyWith(
+                              color: Palette.inkFaint,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
                         Text(
-                          money(l, l.localeName, reservation.service.price),
-                          style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          money(l, l.localeName, reservation.payableAmount),
+                          style: text.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: reservation.hasDiscount ? Palette.goldDark : null,
+                          ),
                         ),
                       ],
                     ),
@@ -264,7 +476,7 @@ class _BookingTile extends StatelessWidget {
 /// Left-hand colour-coded panel: weekday / day / month / time, stacked.
 class _DatePanel extends StatelessWidget {
   final Reservation reservation;
-  final _StatusColors colors;
+  final StatusColors colors;
 
   const _DatePanel({required this.reservation, required this.colors});
 
@@ -272,11 +484,10 @@ class _DatePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
-    final loc = intlLocale(l.localeName);
     final wall = shopWallTime(reservation.startsAt, reservation.shop.utcOffsetMinutes);
-    final weekday = DateFormat('EEE', loc).format(wall).toUpperCase();
-    final day = localizeDigits(DateFormat('d', loc).format(wall), l.localeName);
-    final month = DateFormat('MMM', loc).format(wall).toUpperCase();
+    final weekday = localizedWeekday(l, wall).toUpperCase();
+    final day = localizeDigits('${wall.day}', l.localeName);
+    final month = localizedMonth(l, wall).toUpperCase();
     final time = clockTime(l, l.localeName, wall.hour * 60 + wall.minute);
 
     return Container(
@@ -314,94 +525,5 @@ class _DatePanel extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-class _StatusPill extends StatelessWidget {
-  final String status;
-  final _StatusColors colors;
-
-  const _StatusPill({required this.status, required this.colors});
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final label = switch (status) {
-      'PENDING' => l.statusPending,
-      'DECLINED' => l.statusDeclined,
-      _ => statusLabel(l, status),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: colors.pillBg,
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context)
-            .textTheme
-            .labelSmall
-            ?.copyWith(color: colors.pillFg, letterSpacing: 0.8),
-      ),
-    );
-  }
-}
-
-/// Per-status colour set shared by the date panel and the status pill, so the
-/// two always read as the same colour. Text tones are picked dark enough to
-/// stay legible on their light tinted backgrounds.
-class _StatusColors {
-  final Color panelBg;
-  final Color panelFg;
-  final Color pillBg;
-  final Color pillFg;
-
-  const _StatusColors({
-    required this.panelBg,
-    required this.panelFg,
-    required this.pillBg,
-    required this.pillFg,
-  });
-}
-
-_StatusColors _statusColors(String status) {
-  switch (status) {
-    case 'CONFIRMED': // green
-      return const _StatusColors(
-        panelBg: Color(0xFFE3F3EA),
-        panelFg: Color(0xFF1B6B40),
-        pillBg: Color(0xFFD9EFE2),
-        pillFg: Color(0xFF1F6F43),
-      );
-    case 'PENDING': // yellow
-      return const _StatusColors(
-        panelBg: Color(0xFFFBF1C7),
-        panelFg: Color(0xFF87680A),
-        pillBg: Color(0xFFFBF1C7),
-        pillFg: Color(0xFF87680A),
-      );
-    case 'COMPLETED': // gold
-      return const _StatusColors(
-        panelBg: Palette.goldSoft,
-        panelFg: Palette.goldDark,
-        pillBg: Palette.goldSoft,
-        pillFg: Palette.goldDark,
-      );
-    case 'CANCELLED': // red
-    case 'DECLINED': // red
-      return const _StatusColors(
-        panelBg: Color(0xFFF7E3E3),
-        panelFg: Color(0xFF9B1C1C),
-        pillBg: Color(0xFFF6DEDE),
-        pillFg: Color(0xFF9B1C1C),
-      );
-    default:
-      return const _StatusColors(
-        panelBg: Palette.border,
-        panelFg: Palette.inkFaint,
-        pillBg: Palette.border,
-        pillFg: Palette.inkFaint,
-      );
   }
 }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../api/api_client.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n_helpers.dart';
 import '../state/auth_controller.dart';
 
 /// First-login name screen. The display name is chosen exactly once here and
@@ -42,7 +43,7 @@ class _NameEntryScreenState extends State<NameEntryScreen> {
     } on ApiException catch (e) {
       // Includes the moderation rejection (NAME_REJECTED) and the already-set
       // conflict — surface the server's message either way.
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = localizedError(AppLocalizations.of(context), e));
     } catch (_) {
       if (mounted) {
         setState(() => _error = AppLocalizations.of(context).serverUnreachable);

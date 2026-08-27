@@ -1,4 +1,3 @@
-import '../state/app_lang.dart';
 import 'api_client.dart';
 import 'models.dart';
 
@@ -79,22 +78,6 @@ class Repository {
   }
 
   // ---- Catalog ----
-
-  // Cities are static reference data — cache them for the session so revisits
-  // don't refetch. Keyed by content language since names come back localized.
-  List<City>? _citiesCache;
-  String? _citiesCacheLang;
-
-  Future<List<City>> cities() async {
-    final cached = _citiesCache;
-    if (cached != null && _citiesCacheLang == appLang) return cached;
-    final lang = appLang;
-    final data = await _api.get('/cities');
-    final list = _list(data['cities'], City.fromJson);
-    _citiesCache = list;
-    _citiesCacheLang = lang;
-    return list;
-  }
 
   Future<List<ShopSummary>> shops({String? cityId, String? search, int? pageSize}) async {
     final data = await _api.get('/shops', query: {

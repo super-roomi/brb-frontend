@@ -54,5 +54,11 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- Map hand-off in ShopMap ("Open in Maps") uses canLaunchUrl to see
+             whether these are installed. On Android 11+ that check only sees an
+             app declared here. Waze is the preferred target; Google Maps is the
+             fallback. -->
+        <package android:name="com.waze"/>
+        <package android:name="com.google.android.apps.maps"/>
     </queries>
 </manifest>

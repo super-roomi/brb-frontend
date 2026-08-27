@@ -49,6 +49,14 @@
 	     with its dot-separated parts REVERSED. -->
 	<key>GIDClientID</key>
 	<string>179315691110-43nd4ie01i9grqj9uaqtc4kdnik7eobn.apps.googleusercontent.com</string>
+	<!-- ShopMap's "Open in Maps" checks these with canLaunchUrl before deep-
+	     linking. iOS only reports an app as launchable if its scheme is listed
+	     here. waze = preferred, comgooglemaps = fallback. -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>waze</string>
+		<string>comgooglemaps</string>
+	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

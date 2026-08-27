@@ -3,7 +3,6 @@
   "appName": "Maqast",
 
   "actionCancel": "Cancel",
-  "actionSave": "Save",
   "actionDone": "DONE",
   "actionTryAgain": "TRY AGAIN",
 
@@ -21,6 +20,23 @@
   "googleSignInHelp": "We only use your Google account to sign you in.",
   "serverUnreachable": "Could not reach the server. Check your connection.",
 
+  "errSlotTaken": "That time was just taken. Pick another slot.",
+  "errOutsideHours": "That time is outside opening hours.",
+  "errBookingNotLive": "This booking can no longer earn a referral discount.",
+  "errAlreadyCancelled": "This reservation can no longer be cancelled.",
+  "errAlreadyDecided": "This request was already handled.",
+  "errNameRejected": "This name isn't allowed. Please choose another.",
+  "errNameAlreadySet": "Your name has already been set.",
+  "errAlreadyInReferral": "This booking is already part of a referral.",
+  "errNoReferral": "This booking is not part of a referral.",
+  "errReferralCodeInvalid": "That code is no longer valid.",
+  "errReferralSelf": "You can't use your own code.",
+  "errNotABarber": "You're not registered as a barber.",
+  "errBadCredentials": "Invalid credentials.",
+  "errSessionExpired": "Session expired. Please sign in again.",
+  "errBusyRetry": "The service is busy. Please try again in a moment.",
+  "errGeneric": "Something went wrong. Please try again.",
+
   "homeGreeting1": "Welcome back,\n{name}",
   "@homeGreeting1": { "placeholders": { "name": {} } },
   "homeGreeting2": "Looking sharp today,\n{name}",
@@ -33,7 +49,6 @@
   "@homeGreeting5": { "placeholders": { "name": {} } },
   "homeGreetingGuest": "friend",
   "searchHint": "Search by shop name…",
-  "allCities": "All cities",
   "curatedForYou": "CURATED FOR YOU",
   "noShopsFound": "No barbershops match. Try another city or search term.",
 
@@ -116,6 +131,8 @@
   "reviewTooShort": "Tell others a little about your visit.",
 
   "profileTitle": "PROFILE",
+  "sectionSupport": "Support",
+  "sectionAccount": "Account",
   "welcome": "Welcome",
   "yourName": "Your name",
   "nameScreenTitle": "What's your name?",

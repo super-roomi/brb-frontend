@@ -48,18 +48,25 @@ class PushService {
         badge: true,
         sound: true,
       );
-      // Customer-facing booking updates (accept / decline / reminder) also
-      // light the golden dot on the Bookings tab so the change is visible
-      // without opening it. (NEW_RESERVATION targets barbers, not this tab.)
+      // Foreground push handling. Two audiences:
+      //  * Customers: booking updates (accept / decline / reminder) light the
+      //    golden dot on the Bookings tab so the change is visible without
+      //    opening it.
+      //  * Barbers: a NEW_RESERVATION ping refreshes the requests queue so a new
+      //    request appears immediately, with no pull-to-refresh.
       FirebaseMessaging.onMessage.listen((m) {
         debugPrint('FCM foreground: ${m.notification?.title}');
+        final type = m.data['type'];
         const bookingUpdates = {
           'BOOKING_ACCEPTED',
           'BOOKING_DECLINED',
           'BOOKING_REMINDER',
         };
-        if (bookingUpdates.contains(m.data['type'])) {
+        if (bookingUpdates.contains(type)) {
           showBookingsBadge();
+        }
+        if (type == 'NEW_RESERVATION') {
+          notifyBarberRequestsChanged();
         }
       });
       _fm.onTokenRefresh.listen((t) {

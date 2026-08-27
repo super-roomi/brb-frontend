@@ -10,8 +10,10 @@ import '../api/api_client.dart';
 import '../api/repository.dart';
 import '../config.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n_helpers.dart';
 import '../state/auth_controller.dart';
 import '../theme.dart';
+import '../widgets/language_picker.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -53,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
         setState(() => _error = AppLocalizations.of(context).googleSignInFailed);
       }
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = localizedError(AppLocalizations.of(context), e));
     } catch (_) {
       if (mounted) {
         setState(() => _error = AppLocalizations.of(context).serverUnreachable);
@@ -101,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
         setState(() => _error = AppLocalizations.of(context).appleSignInFailed);
       }
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = localizedError(AppLocalizations.of(context), e));
     } catch (_) {
       if (mounted) {
         setState(() => _error = AppLocalizations.of(context).serverUnreachable);
@@ -121,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       context.read<AuthController>().signedIn(result.user);
     } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = localizedError(AppLocalizations.of(context), e));
     } catch (_) {
       if (mounted) {
         setState(() => _error = AppLocalizations.of(context).serverUnreachable);
@@ -153,7 +155,18 @@ class _LoginScreenState extends State<LoginScreen> {
               l.loginSubtitle,
               style: text.bodyLarge?.copyWith(color: Palette.inkSoft),
             ),
-            const SizedBox(height: 48),
+            const SizedBox(height: 32),
+            // Language first, so the rest of the flow (and onboarding) is read
+            // in the chosen language. The selection persists app-wide.
+            Center(
+              child: Text(
+                l.language,
+                style: text.labelSmall?.copyWith(color: Palette.inkFaint),
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Center(child: LanguagePicker(alignment: WrapAlignment.center)),
+            const SizedBox(height: 40),
             if (_error != null) ...[
               Text(_error!, style: text.bodyMedium?.copyWith(color: Palette.error)),
               const SizedBox(height: 16),

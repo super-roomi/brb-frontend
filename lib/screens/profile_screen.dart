@@ -8,11 +8,12 @@ import '../api/api_client.dart';
 import '../api/repository.dart';
 import '../config.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n_helpers.dart';
 import '../state/auth_controller.dart';
 import '../state/onboarding.dart';
-import '../state/locale_controller.dart';
 import 'onboarding_tours.dart';
 import '../theme.dart';
+import '../widgets/language_picker.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -30,128 +31,108 @@ class ProfileScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.profileTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          const SizedBox(height: 16),
-          CircleAvatar(
-            radius: 44,
-            backgroundColor: Palette.charcoal,
-            child: Text(
-              initial,
-              style: text.headlineMedium?.copyWith(color: Palette.goldSoft),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            user?.name ?? l.welcome,
-            style: text.headlineMedium,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            user?.email ?? '',
-            style: text.bodyMedium,
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.ltr,
-          ),
-          const SizedBox(height: 32),
-
-          // Barber-only: shop identity + the auto-approve control (moved here
-          // from the requests queue so the Home tab stays focused on today's
-          // work).
-          if (auth.isBarber) ...[
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Palette.charcoal,
-                borderRadius: BorderRadius.circular(8),
-              ),
+          // ---- Identity header ----
+          _card(children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.content_cut, size: 18, color: Palette.goldSoft),
-                      const SizedBox(width: 8),
-                      Text(
-                        l.barberArea,
-                        style: text.labelSmall?.copyWith(color: Palette.goldSoft),
-                      ),
-                    ],
+                  CircleAvatar(
+                    radius: 40,
+                    backgroundColor: Palette.charcoal,
+                    child: Text(
+                      initial,
+                      style: text.headlineMedium?.copyWith(color: Palette.goldSoft),
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 14),
                   Text(
-                    l.workingAt(auth.barber!.shopName),
-                    style: text.bodyMedium?.copyWith(color: Colors.white),
+                    user?.name ?? l.welcome,
+                    style: text.headlineMedium,
+                    textAlign: TextAlign.center,
                   ),
+                  if ((user?.email ?? '').isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      user!.email,
+                      style: text.bodyMedium?.copyWith(color: Palette.inkSoft),
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.ltr,
+                    ),
+                  ],
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            const _AutoApprovePanel(),
-            const SizedBox(height: 24),
-          ],
+          ]),
 
-          Text(l.language, style: text.labelSmall),
-          const SizedBox(height: 8),
-          _LanguagePicker(),
-          const SizedBox(height: 24),
-
-          OutlinedButton(
-            onPressed: () async {
-              final confirmed = await showDialog<bool>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  title: Text(l.signOutQuestion),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(false),
-                      child: Text(l.stay),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(true),
-                      child: Text(l.signOut),
+          // ---- Barber area (barbers only) ----
+          if (auth.isBarber) ...[
+            _sectionLabel(context, l.barberArea),
+            _card(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                child: Row(
+                  children: [
+                    const Icon(Icons.content_cut, size: 18, color: Palette.gold),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        l.workingAt(auth.barber!.shopName),
+                        style: text.titleMedium,
+                      ),
                     ),
                   ],
                 ),
-              );
-              if (confirmed == true && context.mounted) {
-                await context.read<AuthController>().signOut();
-              }
-            },
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Palette.error,
-              side: const BorderSide(color: Palette.error),
+              ),
+              const Divider(height: 1, color: Palette.border),
+              const _AutoApprovePanel(),
+            ]),
+          ],
+
+          // ---- Language ----
+          _sectionLabel(context, l.language),
+          _card(children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: LanguagePicker(),
             ),
-            child: Text(l.signOut),
-          ),
-          // Deliberately wide gap before Delete Account: it sat 4px under Sign
-          // out, close enough to hit by accident right after signing out, and
-          // the action is irreversible. The extra space (plus a divider) cordons
-          // the destructive action off into its own zone.
-          const SizedBox(height: 28),
-          const Divider(height: 1, color: Palette.border),
-          const SizedBox(height: 28),
-          // Account deletion, required in-app by App Store guideline 5.1.1(v).
-          // Kept lower-key than Sign out since it's irreversible.
-          TextButton(
-            onPressed: () => _deleteAccount(context),
-            style: TextButton.styleFrom(foregroundColor: Palette.error),
-            child: Text(l.deleteAccount),
-          ),
+          ]),
+
+          // ---- Help ----
+          _sectionLabel(context, l.sectionSupport),
+          _card(children: [
+            _tile(
+              context,
+              icon: Icons.help_outline,
+              title: l.replayTour,
+              onTap: () => _replayTour(context, auth.barber != null),
+            ),
+          ]),
+
+          // ---- Account: sign out + the irreversible delete, cordoned together
+          // in their own destructive-tinted group. ----
+          _sectionLabel(context, l.sectionAccount),
+          _card(children: [
+            _tile(
+              context,
+              icon: Icons.logout,
+              title: l.signOut,
+              color: Palette.error,
+              onTap: () => _confirmSignOut(context),
+            ),
+            const Divider(height: 1, color: Palette.border),
+            _tile(
+              context,
+              icon: Icons.delete_outline,
+              title: l.deleteAccount,
+              color: Palette.error,
+              onTap: () => _deleteAccount(context),
+            ),
+          ]),
+
           const SizedBox(height: 24),
-          // Re-run the tour. Uses whichever tour matches this account, so a
-          // barber replays the dashboard tour, not the customer one.
-          Center(
-            child: TextButton.icon(
-              onPressed: () => _replayTour(context, auth.barber != null),
-              icon: const Icon(Icons.help_outline, size: 18),
-              label: Text(l.replayTour),
-              style: TextButton.styleFrom(foregroundColor: Palette.inkSoft),
-            ),
-          ),
-          const SizedBox(height: 8),
           // Legal — the privacy policy must be reachable from within the app.
           Wrap(
             alignment: WrapAlignment.center,
@@ -173,6 +154,76 @@ class ProfileScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  // A section header: a quiet uppercase-weight label sitting above its card.
+  Widget _sectionLabel(BuildContext context, String label) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 24, 4, 8),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: Palette.inkFaint,
+                letterSpacing: 1,
+              ),
+        ),
+      );
+
+  // A rounded, bordered container that groups related rows. Ink splashes need a
+  // Material ancestor, so the card itself is one, clipped to its shape.
+  Widget _card({required List<Widget> children}) => Material(
+        color: Palette.card,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: Palette.border),
+        ),
+        child: Column(children: children),
+      );
+
+  // A tappable settings row. [color] tints destructive actions (sign out,
+  // delete); otherwise the row reads in the app's neutral ink.
+  Widget _tile(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+    Color? color,
+  }) =>
+      ListTile(
+        leading: Icon(icon, size: 22, color: color ?? Palette.inkSoft),
+        title: Text(
+          title,
+          style: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(color: color),
+        ),
+        trailing: Icon(Icons.chevron_right, size: 20, color: Palette.inkFaint),
+        onTap: onTap,
+      );
+
+  Future<void> _confirmSignOut(BuildContext context) async {
+    final l = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        title: Text(l.signOutQuestion),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l.stay),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l.signOut),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      await context.read<AuthController>().signOut();
+    }
   }
 
   Future<void> _deleteAccount(BuildContext context) async {
@@ -268,7 +319,7 @@ class _AutoApprovePanelState extends State<_AutoApprovePanel> {
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _value = !enabled); // revert
-      context.showErrorSnackBar(e.message);
+      context.showErrorSnackBar(localizedError(AppLocalizations.of(context), e));
     }
   }
 
@@ -298,41 +349,6 @@ class _AutoApprovePanelState extends State<_AutoApprovePanel> {
           subtitle: Text(l.autoApproveHint, style: text.bodySmall),
         ),
       ),
-    );
-  }
-}
-
-class _LanguagePicker extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final localeController = context.watch<LocaleController>();
-    final current = localeController.locale?.languageCode ??
-        Localizations.localeOf(context).languageCode;
-
-    final options = <(String, String)>[
-      ('en', l.languageEnglish),
-      ('ar', l.languageArabic),
-      ('ckb', l.languageKurdish),
-    ];
-
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final (code, label) in options)
-          ChoiceChip(
-            label: Text(label),
-            selected: current == code,
-            labelStyle: TextStyle(
-              color: current == code ? Colors.white : Palette.ink,
-            ),
-            onSelected: (_) {
-              HapticFeedback.selectionClick();
-              context.read<LocaleController>().setLocale(Locale(code));
-            },
-          ),
-      ],
     );
   }
 }

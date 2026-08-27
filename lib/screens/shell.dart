@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../state/onboarding.dart';
 import '../state/refresh.dart';
 import '../widgets/adaptive.dart';
 import '../widgets/app_bottom_nav.dart';
 import 'home_screen.dart';
+import 'onboarding_tours.dart';
 import 'my_bookings_screen.dart';
 import 'profile_screen.dart';
 
@@ -17,6 +19,18 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // First launch for a customer: run the tour once. Barbers never mount
+    // Shell, so they get their own tour on the dashboard instead.
+    maybeShowTour(
+      context: context,
+      flagKey: OnboardingFlags.customerKey,
+      slides: customerSlides,
+    );
+  }
 
   void _onSelect(int i) {
     setState(() => _index = i);

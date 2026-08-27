@@ -17,6 +17,12 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
+/// The one server error code the UI branches on (booking flow reloads slots
+/// when the chosen time was taken between availability and commit). Shared so
+/// the branch and the localized-message lookup can't drift from the string the
+/// backend throws.
+const String errCodeSlotTaken = 'SLOT_TAKEN';
+
 /// Thin JSON client: bearer auth, one transparent refresh-and-retry on 401,
 /// tokens in the platform keychain/keystore.
 class ApiClient {
@@ -134,9 +140,23 @@ class ApiClient {
       onSessionExpired?.call();
     }
 
-    final Map<String, dynamic> data = response.body.isEmpty
-        ? <String, dynamic>{}
-        : jsonDecode(response.body) as Map<String, dynamic>;
+    final Map<String, dynamic> data;
+    try {
+      data = response.body.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(response.body) as Map<String, dynamic>;
+    } on FormatException {
+      // The body wasn't JSON — almost always because the API base URL points at
+      // the wrong host (a landing/error page served as HTML), not the backend.
+      // Surface that plainly, naming the host we actually reached, instead of a
+      // raw "Unexpected character <!DOCTYPE html>" FormatException.
+      throw ApiException(
+        response.statusCode,
+        'NOT_JSON',
+        'Server at ${uri.host} returned a non-JSON response '
+            '(HTTP ${response.statusCode}). Check the API base URL.',
+      );
+    }
 
     if (response.statusCode >= 400) {
       final err = data['error'] as Map<String, dynamic>?;

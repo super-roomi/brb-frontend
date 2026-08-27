@@ -112,12 +112,6 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get actionCancel;
 
-  /// No description provided for @actionSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get actionSave;
-
   /// No description provided for @actionDone.
   ///
   /// In en, this message translates to:
@@ -202,6 +196,102 @@ abstract class AppLocalizations {
   /// **'Could not reach the server. Check your connection.'**
   String get serverUnreachable;
 
+  /// No description provided for @errSlotTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That time was just taken. Pick another slot.'**
+  String get errSlotTaken;
+
+  /// No description provided for @errOutsideHours.
+  ///
+  /// In en, this message translates to:
+  /// **'That time is outside opening hours.'**
+  String get errOutsideHours;
+
+  /// No description provided for @errBookingNotLive.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking can no longer earn a referral discount.'**
+  String get errBookingNotLive;
+
+  /// No description provided for @errAlreadyCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This reservation can no longer be cancelled.'**
+  String get errAlreadyCancelled;
+
+  /// No description provided for @errAlreadyDecided.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already handled.'**
+  String get errAlreadyDecided;
+
+  /// No description provided for @errNameRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'This name isn\'t allowed. Please choose another.'**
+  String get errNameRejected;
+
+  /// No description provided for @errNameAlreadySet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name has already been set.'**
+  String get errNameAlreadySet;
+
+  /// No description provided for @errAlreadyInReferral.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking is already part of a referral.'**
+  String get errAlreadyInReferral;
+
+  /// No description provided for @errNoReferral.
+  ///
+  /// In en, this message translates to:
+  /// **'This booking is not part of a referral.'**
+  String get errNoReferral;
+
+  /// No description provided for @errReferralCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is no longer valid.'**
+  String get errReferralCodeInvalid;
+
+  /// No description provided for @errReferralSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t use your own code.'**
+  String get errReferralSelf;
+
+  /// No description provided for @errNotABarber.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not registered as a barber.'**
+  String get errNotABarber;
+
+  /// No description provided for @errBadCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid credentials.'**
+  String get errBadCredentials;
+
+  /// No description provided for @errSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired. Please sign in again.'**
+  String get errSessionExpired;
+
+  /// No description provided for @errBusyRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'The service is busy. Please try again in a moment.'**
+  String get errBusyRetry;
+
+  /// No description provided for @errGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errGeneric;
+
   /// No description provided for @homeGreeting1.
   ///
   /// In en, this message translates to:
@@ -243,12 +333,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search by shop name…'**
   String get searchHint;
-
-  /// No description provided for @allCities.
-  ///
-  /// In en, this message translates to:
-  /// **'All cities'**
-  String get allCities;
 
   /// No description provided for @curatedForYou.
   ///
@@ -663,6 +747,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PROFILE'**
   String get profileTitle;
+
+  /// No description provided for @sectionSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get sectionSupport;
+
+  /// No description provided for @sectionAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get sectionAccount;
 
   /// No description provided for @welcome.
   ///

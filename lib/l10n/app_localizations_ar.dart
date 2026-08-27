@@ -15,9 +15,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionCancel => 'إلغاء';
 
   @override
-  String get actionSave => 'حفظ';
-
-  @override
   String get actionDone => 'تم';
 
   @override
@@ -64,6 +61,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String get serverUnreachable => 'تعذّر الوصول إلى الخادم. تحقق من اتصالك.';
 
   @override
+  String get errSlotTaken => 'هذا الوقت حُجز للتو. اختر موعداً آخر.';
+
+  @override
+  String get errOutsideHours => 'هذا الوقت خارج ساعات العمل.';
+
+  @override
+  String get errBookingNotLive =>
+      'لم يعد بإمكان هذا الحجز الحصول على خصم الإحالة.';
+
+  @override
+  String get errAlreadyCancelled => 'لم يعد بالإمكان إلغاء هذا الحجز.';
+
+  @override
+  String get errAlreadyDecided => 'تمت معالجة هذا الطلب بالفعل.';
+
+  @override
+  String get errNameRejected =>
+      'هذا الاسم غير مسموح به. من فضلك اختر اسماً آخر.';
+
+  @override
+  String get errNameAlreadySet => 'تم تعيين اسمك بالفعل.';
+
+  @override
+  String get errAlreadyInReferral => 'هذا الحجز جزء من إحالة بالفعل.';
+
+  @override
+  String get errNoReferral => 'هذا الحجز ليس جزءاً من إحالة.';
+
+  @override
+  String get errReferralCodeInvalid => 'هذا الرمز لم يعد صالحاً.';
+
+  @override
+  String get errReferralSelf => 'لا يمكنك استخدام رمزك الخاص.';
+
+  @override
+  String get errNotABarber => 'أنت غير مسجّل كحلاق.';
+
+  @override
+  String get errBadCredentials => 'بيانات الدخول غير صحيحة.';
+
+  @override
+  String get errSessionExpired => 'انتهت الجلسة. من فضلك سجّل الدخول من جديد.';
+
+  @override
+  String get errBusyRetry => 'الخدمة مشغولة. من فضلك حاول بعد لحظة.';
+
+  @override
+  String get errGeneric => 'حدث خطأ ما. من فضلك حاول من جديد.';
+
+  @override
   String homeGreeting1(Object name) {
     return 'مرحبًا بعودتك،\n$name';
   }
@@ -93,9 +140,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchHint => 'ابحث باسم المحل…';
-
-  @override
-  String get allCities => 'كل المدن';
 
   @override
   String get curatedForYou => 'مختارة لك';
@@ -317,6 +361,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileTitle => 'حسابي';
+
+  @override
+  String get sectionSupport => 'الدعم';
+
+  @override
+  String get sectionAccount => 'الحساب';
 
   @override
   String get welcome => 'مرحباً';

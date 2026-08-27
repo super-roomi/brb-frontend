@@ -3,7 +3,6 @@
   "appName": "Maqast",
 
   "actionCancel": "پاشگەزبوونەوە",
-  "actionSave": "پاشەکەوت",
   "actionDone": "تەواو",
   "actionTryAgain": "دووبارە هەوڵبدەوە",
 
@@ -21,6 +20,23 @@
   "googleSignInHelp": "هەژماری Googleەکەت تەنیا بۆ چوونەژوورەوە بەکاردەهێنین.",
   "serverUnreachable": "نەتوانرا پەیوەندی بە ڕاژە بکرێت. پەیوەندیەکەت بپشکنە.",
 
+  "errSlotTaken": "ئەم کاتە هەر ئێستا گیرا. کاتێکی تر هەڵبژێرە.",
+  "errOutsideHours": "ئەم کاتە دەرەوەی کاتەکانی کارکردنە.",
+  "errBookingNotLive": "ئەم حیجزە ئیتر ناتوانێت داشکاندنی ناساندن بەدەست بهێنێت.",
+  "errAlreadyCancelled": "ئەم حیجزە ئیتر ناتوانرێت هەڵوەشێنرێتەوە.",
+  "errAlreadyDecided": "ئەم داواکارییە پێشتر چارەسەر کراوە.",
+  "errNameRejected": "ئەم ناوە ڕێگەپێدراو نییە. تکایە ناوێکی تر هەڵبژێرە.",
+  "errNameAlreadySet": "ناوەکەت پێشتر دانراوە.",
+  "errAlreadyInReferral": "ئەم حیجزە پێشتر بەشێکە لە ناساندنێک.",
+  "errNoReferral": "ئەم حیجزە بەشێک نییە لە ناساندن.",
+  "errReferralCodeInvalid": "ئەم کۆدە ئیتر دروست نییە.",
+  "errReferralSelf": "ناتوانیت کۆدی خۆت بەکاربهێنیت.",
+  "errNotABarber": "تۆ وەک سەرتاش تۆمار نەکراویت.",
+  "errBadCredentials": "زانیاری چوونەژوورەوە هەڵەیە.",
+  "errSessionExpired": "دانیشتنەکە کۆتایی هات. تکایە دووبارە بچۆ ژوورەوە.",
+  "errBusyRetry": "ڕاژە سەرقاڵە. تکایە دوای ساتێک هەوڵ بدەرەوە.",
+  "errGeneric": "هەڵەیەک ڕوویدا. تکایە دووبارە هەوڵ بدەرەوە.",
+
   "homeGreeting1": "بەخێربێیتەوە،\n{name}",
   "@homeGreeting1": { "placeholders": { "name": {} } },
   "homeGreeting2": "ئەمڕۆ شیک دیاریت،\n{name}",
@@ -33,7 +49,6 @@
   "@homeGreeting5": { "placeholders": { "name": {} } },
   "homeGreetingGuest": "هاوڕێ",
   "searchHint": "بە ناوی دووکان بگەڕێ…",
-  "allCities": "هەموو شارەکان",
   "curatedForYou": "هەڵبژێردراو بۆ تۆ",
   "noShopsFound": "هیچ سەرتاشخانەیەک نەدۆزرایەوە. شارێکی تر یان وشەیەکی تر تاقی بکەوە.",
 
@@ -116,6 +131,8 @@
   "reviewTooShort": "هەندێک دەربارەی سەردانەکەت بۆ ئەوانیتر بنووسە.",
 
   "profileTitle": "پرۆفایل",
+  "sectionSupport": "پشتگیری",
+  "sectionAccount": "هەژمار",
   "welcome": "بەخێربێیت",
   "yourName": "ناوت",
   "nameScreenTitle": "ناوت چییە؟",

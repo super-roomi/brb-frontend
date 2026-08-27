@@ -53,6 +53,36 @@ class ShopCard extends StatelessWidget {
                     child: RatingStars(rating: shop.ratingAvg, size: 13),
                   ),
                 ),
+                // "Bring a friend" deal badge — bottom-left over the image, so
+                // it reads as a promotion on the shop without crowding the
+                // FEATURED tag or the rating.
+                if (shop.hasReferralDeal)
+                  Positioned(
+                    bottom: 12,
+                    left: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Palette.gold,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.group, size: 13, color: Palette.charcoal),
+                          const SizedBox(width: 5),
+                          Text(
+                            AppLocalizations.of(context).friendDeal,
+                            style: text.labelSmall?.copyWith(
+                              color: Palette.charcoal,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
               ],
             ),
             Padding(

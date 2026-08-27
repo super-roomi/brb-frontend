@@ -3,7 +3,6 @@
   "appName": "Maqast",
 
   "actionCancel": "إلغاء",
-  "actionSave": "حفظ",
   "actionDone": "تم",
   "actionTryAgain": "حاول مرة أخرى",
 
@@ -21,6 +20,23 @@
   "googleSignInHelp": "نستخدم حساب Google الخاص بك لتسجيل الدخول فقط.",
   "serverUnreachable": "تعذّر الوصول إلى الخادم. تحقق من اتصالك.",
 
+  "errSlotTaken": "هذا الوقت حُجز للتو. اختر موعداً آخر.",
+  "errOutsideHours": "هذا الوقت خارج ساعات العمل.",
+  "errBookingNotLive": "لم يعد بإمكان هذا الحجز الحصول على خصم الإحالة.",
+  "errAlreadyCancelled": "لم يعد بالإمكان إلغاء هذا الحجز.",
+  "errAlreadyDecided": "تمت معالجة هذا الطلب بالفعل.",
+  "errNameRejected": "هذا الاسم غير مسموح به. من فضلك اختر اسماً آخر.",
+  "errNameAlreadySet": "تم تعيين اسمك بالفعل.",
+  "errAlreadyInReferral": "هذا الحجز جزء من إحالة بالفعل.",
+  "errNoReferral": "هذا الحجز ليس جزءاً من إحالة.",
+  "errReferralCodeInvalid": "هذا الرمز لم يعد صالحاً.",
+  "errReferralSelf": "لا يمكنك استخدام رمزك الخاص.",
+  "errNotABarber": "أنت غير مسجّل كحلاق.",
+  "errBadCredentials": "بيانات الدخول غير صحيحة.",
+  "errSessionExpired": "انتهت الجلسة. من فضلك سجّل الدخول من جديد.",
+  "errBusyRetry": "الخدمة مشغولة. من فضلك حاول بعد لحظة.",
+  "errGeneric": "حدث خطأ ما. من فضلك حاول من جديد.",
+
   "homeGreeting1": "مرحبًا بعودتك،\n{name}",
   "@homeGreeting1": { "placeholders": { "name": {} } },
   "homeGreeting2": "تبدو أنيقًا اليوم،\n{name}",
@@ -33,7 +49,6 @@
   "@homeGreeting5": { "placeholders": { "name": {} } },
   "homeGreetingGuest": "صديقي",
   "searchHint": "ابحث باسم المحل…",
-  "allCities": "كل المدن",
   "curatedForYou": "مختارة لك",
   "noShopsFound": "لا توجد محلات مطابقة. جرّب مدينة أو كلمة بحث أخرى.",
 
@@ -116,6 +131,8 @@
   "reviewTooShort": "أخبر الآخرين قليلاً عن زيارتك.",
 
   "profileTitle": "حسابي",
+  "sectionSupport": "الدعم",
+  "sectionAccount": "الحساب",
   "welcome": "مرحباً",
   "yourName": "اسمك",
   "nameScreenTitle": "ما اسمك؟",

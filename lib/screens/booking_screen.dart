@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
 import '../api/repository.dart';
-import '../format.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n_helpers.dart';
+import '../widgets/booked_dialog.dart';
 import '../state/refresh.dart';
 import '../theme.dart';
 
@@ -100,6 +100,7 @@ class _BookingScreenState extends State<BookingScreen> {
   Future<void> _confirm() async {
     final slot = _slot;
     if (slot == null) return;
+    HapticFeedback.lightImpact();
     setState(() => _busy = true);
     try {
       final reservation = await Repository.instance.createReservation(
@@ -114,13 +115,13 @@ class _BookingScreenState extends State<BookingScreen> {
       if (!mounted) return;
       await showDialog<void>(
         context: context,
-        builder: (context) => _ConfirmedDialog(reservation: reservation),
+        builder: (context) => BookedDialog(reservation: reservation),
       );
       if (mounted) Navigator.of(context).pop();
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
-      if (e.code == 'SLOT_TAKEN') _loadSlots();
+      context.showErrorSnackBar(localizedError(AppLocalizations.of(context), e));
+      if (e.code == errCodeSlotTaken) _loadSlots();
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -421,6 +422,7 @@ class _DateChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l = AppLocalizations.of(context);
     // Closed days are dimmed with a translucent paper-colored veil
     // (foregroundDecoration) instead of an Opacity widget — Opacity forces an
     // offscreen saveLayer per chip on every scroll frame; a veil is one rect.
@@ -444,7 +446,7 @@ class _DateChip extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              DateFormat('EEE').format(day).toUpperCase(),
+              localizedWeekday(l, day).toUpperCase(),
               style: text.labelSmall?.copyWith(
                 color: selected ? Palette.goldSoft : Palette.inkFaint,
               ),
@@ -495,58 +497,3 @@ class _SlotChip extends StatelessWidget {
   }
 }
 
-class _ConfirmedDialog extends StatelessWidget {
-  final Reservation reservation;
-
-  const _ConfirmedDialog({required this.reservation});
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final l = AppLocalizations.of(context);
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircleAvatar(
-              radius: 28,
-              backgroundColor: Palette.gold,
-              child: Icon(Icons.check, size: 32, color: Palette.charcoal),
-            ),
-            const SizedBox(height: 16),
-            Text(l.booked, style: text.headlineSmall),
-            const SizedBox(height: 8),
-            Text(
-              '${reservation.service.name}\n${reservation.shop.name}\n'
-              '${reservation.barber != null ? '${l.withBarber(reservation.barber!.name)}\n' : ''}'
-              '${formatShopTime(reservation.startsAt, reservation.shop.utcOffsetMinutes)}',
-              textAlign: TextAlign.center,
-              style: text.bodyMedium,
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Palette.goldSoft.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                l.awaitingApproval,
-                textAlign: TextAlign.center,
-                style: text.bodySmall?.copyWith(color: Palette.goldDark),
-              ),
-            ),
-            const SizedBox(height: 20),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l.actionDone),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

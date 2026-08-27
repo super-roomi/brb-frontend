@@ -15,9 +15,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionCancel => 'Cancel';
 
   @override
-  String get actionSave => 'Save';
-
-  @override
   String get actionDone => 'DONE';
 
   @override
@@ -63,6 +60,59 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not reach the server. Check your connection.';
 
   @override
+  String get errSlotTaken => 'That time was just taken. Pick another slot.';
+
+  @override
+  String get errOutsideHours => 'That time is outside opening hours.';
+
+  @override
+  String get errBookingNotLive =>
+      'This booking can no longer earn a referral discount.';
+
+  @override
+  String get errAlreadyCancelled =>
+      'This reservation can no longer be cancelled.';
+
+  @override
+  String get errAlreadyDecided => 'This request was already handled.';
+
+  @override
+  String get errNameRejected =>
+      'This name isn\'t allowed. Please choose another.';
+
+  @override
+  String get errNameAlreadySet => 'Your name has already been set.';
+
+  @override
+  String get errAlreadyInReferral =>
+      'This booking is already part of a referral.';
+
+  @override
+  String get errNoReferral => 'This booking is not part of a referral.';
+
+  @override
+  String get errReferralCodeInvalid => 'That code is no longer valid.';
+
+  @override
+  String get errReferralSelf => 'You can\'t use your own code.';
+
+  @override
+  String get errNotABarber => 'You\'re not registered as a barber.';
+
+  @override
+  String get errBadCredentials => 'Invalid credentials.';
+
+  @override
+  String get errSessionExpired => 'Session expired. Please sign in again.';
+
+  @override
+  String get errBusyRetry =>
+      'The service is busy. Please try again in a moment.';
+
+  @override
+  String get errGeneric => 'Something went wrong. Please try again.';
+
+  @override
   String homeGreeting1(Object name) {
     return 'Welcome back,\n$name';
   }
@@ -92,9 +142,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchHint => 'Search by shop name…';
-
-  @override
-  String get allCities => 'All cities';
 
   @override
   String get curatedForYou => 'CURATED FOR YOU';
@@ -318,6 +365,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileTitle => 'PROFILE';
+
+  @override
+  String get sectionSupport => 'Support';
+
+  @override
+  String get sectionAccount => 'Account';
 
   @override
   String get welcome => 'Welcome';

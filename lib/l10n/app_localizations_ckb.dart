@@ -15,9 +15,6 @@ class AppLocalizationsCkb extends AppLocalizations {
   String get actionCancel => 'پاشگەزبوونەوە';
 
   @override
-  String get actionSave => 'پاشەکەوت';
-
-  @override
   String get actionDone => 'تەواو';
 
   @override
@@ -65,6 +62,57 @@ class AppLocalizationsCkb extends AppLocalizations {
       'نەتوانرا پەیوەندی بە ڕاژە بکرێت. پەیوەندیەکەت بپشکنە.';
 
   @override
+  String get errSlotTaken => 'ئەم کاتە هەر ئێستا گیرا. کاتێکی تر هەڵبژێرە.';
+
+  @override
+  String get errOutsideHours => 'ئەم کاتە دەرەوەی کاتەکانی کارکردنە.';
+
+  @override
+  String get errBookingNotLive =>
+      'ئەم حیجزە ئیتر ناتوانێت داشکاندنی ناساندن بەدەست بهێنێت.';
+
+  @override
+  String get errAlreadyCancelled => 'ئەم حیجزە ئیتر ناتوانرێت هەڵوەشێنرێتەوە.';
+
+  @override
+  String get errAlreadyDecided => 'ئەم داواکارییە پێشتر چارەسەر کراوە.';
+
+  @override
+  String get errNameRejected =>
+      'ئەم ناوە ڕێگەپێدراو نییە. تکایە ناوێکی تر هەڵبژێرە.';
+
+  @override
+  String get errNameAlreadySet => 'ناوەکەت پێشتر دانراوە.';
+
+  @override
+  String get errAlreadyInReferral => 'ئەم حیجزە پێشتر بەشێکە لە ناساندنێک.';
+
+  @override
+  String get errNoReferral => 'ئەم حیجزە بەشێک نییە لە ناساندن.';
+
+  @override
+  String get errReferralCodeInvalid => 'ئەم کۆدە ئیتر دروست نییە.';
+
+  @override
+  String get errReferralSelf => 'ناتوانیت کۆدی خۆت بەکاربهێنیت.';
+
+  @override
+  String get errNotABarber => 'تۆ وەک سەرتاش تۆمار نەکراویت.';
+
+  @override
+  String get errBadCredentials => 'زانیاری چوونەژوورەوە هەڵەیە.';
+
+  @override
+  String get errSessionExpired =>
+      'دانیشتنەکە کۆتایی هات. تکایە دووبارە بچۆ ژوورەوە.';
+
+  @override
+  String get errBusyRetry => 'ڕاژە سەرقاڵە. تکایە دوای ساتێک هەوڵ بدەرەوە.';
+
+  @override
+  String get errGeneric => 'هەڵەیەک ڕوویدا. تکایە دووبارە هەوڵ بدەرەوە.';
+
+  @override
   String homeGreeting1(Object name) {
     return 'بەخێربێیتەوە،\n$name';
   }
@@ -94,9 +142,6 @@ class AppLocalizationsCkb extends AppLocalizations {
 
   @override
   String get searchHint => 'بە ناوی دووکان بگەڕێ…';
-
-  @override
-  String get allCities => 'هەموو شارەکان';
 
   @override
   String get curatedForYou => 'هەڵبژێردراو بۆ تۆ';
@@ -321,6 +366,12 @@ class AppLocalizationsCkb extends AppLocalizations {
 
   @override
   String get profileTitle => 'پرۆفایل';
+
+  @override
+  String get sectionSupport => 'پشتگیری';
+
+  @override
+  String get sectionAccount => 'هەژمار';
 
   @override
   String get welcome => 'بەخێربێیت';

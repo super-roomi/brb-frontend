@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme.dart';
 
@@ -61,7 +62,10 @@ class AppBottomNav extends StatelessWidget {
               _NavItem(
                 item: items[i],
                 selected: i == currentIndex,
-                onTap: () => onTap(i),
+                onTap: () {
+          HapticFeedback.selectionClick();
+          onTap(i);
+        },
               ),
           ],
         ),

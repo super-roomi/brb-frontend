@@ -16,3 +16,11 @@ final ValueNotifier<bool> bookingsBadge = ValueNotifier<bool>(false);
 void showBookingsBadge() => bookingsBadge.value = true;
 
 void clearBookingsBadge() => bookingsBadge.value = false;
+
+/// Bumped when a new booking request arrives for the signed-in barber, driven
+/// by the NEW_RESERVATION push (see services/push_service.dart). The barber
+/// dashboard listens and reloads its queue, so a request shows up on its own
+/// instead of waiting for a manual pull-to-refresh.
+final ValueNotifier<int> barberRequestsRefresh = ValueNotifier<int>(0);
+
+void notifyBarberRequestsChanged() => barberRequestsRefresh.value++;

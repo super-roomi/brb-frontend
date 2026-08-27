@@ -27,6 +27,10 @@ linter:
   # `// ignore_for_file: name_of_lint` syntax on the line or in the file
   # producing the lint.
   rules:
+    # Note: `unreachable_from_main` was evaluated for dead public-symbol
+    # detection but produces false positives on this app's singleton/provider-
+    # wired services (e.g. PushService). Dead-file and orphaned-string detection
+    # is handled instead by tool/detect_dead_code.sh, run in CI.
     # avoid_print: false  # Uncomment to disable the `avoid_print` rule
     # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
 
