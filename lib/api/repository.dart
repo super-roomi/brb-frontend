@@ -9,6 +9,16 @@ class Repository {
 
   final ApiClient _api = ApiClient.instance;
 
+  // Parse a JSON array under [raw] into a typed list. Every list endpoint has
+  // the same shape: cast to List, map each element through the model's
+  // fromJson, collect. Kept in one place so the cast and null-behaviour stay
+  // identical across all of them.
+  static List<T> _list<T>(
+    dynamic raw,
+    T Function(Map<String, dynamic>) fromJson,
+  ) =>
+      (raw as List).map((e) => fromJson(e as Map<String, dynamic>)).toList();
+
   // ---- Auth ----
 
   /// Exchanges a Google ID token (from google_sign_in) for a session.
@@ -78,9 +88,7 @@ class Repository {
     if (cached != null && _citiesCacheLang == appLang) return cached;
     final lang = appLang;
     final data = await _api.get('/cities');
-    final list = (data['cities'] as List)
-        .map((c) => City.fromJson(c as Map<String, dynamic>))
-        .toList();
+    final list = _list(data['cities'], City.fromJson);
     _citiesCache = list;
     _citiesCacheLang = lang;
     return list;
@@ -93,17 +101,36 @@ class Repository {
       // Quick booking scans a wider page to find the nearest shops.
       if (pageSize != null) 'pageSize': '$pageSize',
     });
-    return (data['shops'] as List)
-        .map((s) => ShopSummary.fromJson(s as Map<String, dynamic>))
-        .toList();
+    return _list(data['shops'], ShopSummary.fromJson);
+  }
+
+  /// Live shops within [radiusKm] of a point, nearest first, with the distance
+  /// measured server-side.
+  ///
+  /// Quick booking used to fetch a page of shops and measure distance on the
+  /// device. That silently stops being correct once more than a page of shops
+  /// is live — the "nearest" ones would only be the nearest of whichever page
+  /// tier and rating happened to return — and it downloaded the whole list on
+  /// every open.
+  Future<List<ShopSummary>> nearbyShops({
+    required double lat,
+    required double lng,
+    double radiusKm = 3,
+    int limit = 3,
+  }) async {
+    final data = await _api.get('/shops/nearby', query: {
+      'lat': '$lat',
+      'lng': '$lng',
+      'radiusKm': '$radiusKm',
+      'limit': '$limit',
+    });
+    return _list(data['shops'], ShopSummary.fromJson);
   }
 
   /// Up to 3 curated "Barber of the Week" shops, shown atop the home list.
   Future<List<ShopSummary>> shopsOfTheWeek() async {
     final data = await _api.get('/shops/of-the-week');
-    return (data['shops'] as List)
-        .map((s) => ShopSummary.fromJson(s as Map<String, dynamic>))
-        .toList();
+    return _list(data['shops'], ShopSummary.fromJson);
   }
 
   Future<ShopDetail> shop(String id) async {
@@ -113,9 +140,7 @@ class Repository {
 
   Future<List<Review>> reviews(String shopId) async {
     final data = await _api.get('/shops/$shopId/reviews');
-    return (data['reviews'] as List)
-        .map((r) => Review.fromJson(r as Map<String, dynamic>))
-        .toList();
+    return _list(data['reviews'], Review.fromJson);
   }
 
   Future<List<Slot>> availability({
@@ -132,9 +157,7 @@ class Repository {
         'barberId': ?barberId,
       },
     );
-    return (data['slots'] as List)
-        .map((s) => Slot.fromJson(s as Map<String, dynamic>))
-        .toList();
+    return _list(data['slots'], Slot.fromJson);
   }
 
   // ---- Reservations ----
@@ -156,11 +179,52 @@ class Repository {
     return Reservation.fromJson(data['reservation'] as Map<String, dynamic>);
   }
 
+  // ---- Book for two (double booking) ----
+  //
+  // One person books two back-to-back cuts, their own and a friend's, both
+  // discounted. This is the same-visit bring-a-friend flow: because both cuts
+  // are committed up front, the discount is settled at booking time.
+
+  /// Free start times for a double of the two chosen services on [date].
+  Future<List<Slot>> doubleAvailability({
+    required String shopId,
+    required String date,
+    required String firstServiceId,
+    required String secondServiceId,
+  }) async {
+    final data = await _api.get('/shops/$shopId/double-availability', query: {
+      'date': date,
+      'firstServiceId': firstServiceId,
+      'secondServiceId': secondServiceId,
+    });
+    return _list(data['slots'], Slot.fromJson);
+  }
+
+  /// Book both cuts at once. Returns the two reservations.
+  Future<List<Reservation>> createDoubleBooking({
+    required String shopId,
+    required String date,
+    required int startMinute,
+    required String firstServiceId,
+    required String secondServiceId,
+    String? guestName,
+    String? barberId,
+  }) async {
+    final data = await _api.post('/reservations/double', body: {
+      'shopId': shopId,
+      'date': date,
+      'startMinute': startMinute,
+      'firstServiceId': firstServiceId,
+      'secondServiceId': secondServiceId,
+      'guestName': ?guestName,
+      'barberId': ?barberId,
+    });
+    return _list(data['reservations'], Reservation.fromJson);
+  }
+
   Future<List<Reservation>> myReservations(String scope) async {
     final data = await _api.get('/reservations/mine', query: {'scope': scope});
-    return (data['reservations'] as List)
-        .map((r) => Reservation.fromJson(r as Map<String, dynamic>))
-        .toList();
+    return _list(data['reservations'], Reservation.fromJson);
   }
 
   Future<Reservation> cancelReservation(String id) async {
@@ -196,9 +260,7 @@ class Repository {
   Future<List<TodayAppointment>> barberToday() async {
     final data = await _api.get('/barber/today');
     final offset = data['utcOffsetMinutes'] as int? ?? 180;
-    return (data['appointments'] as List)
-        .map((a) => TodayAppointment.fromJson(a as Map<String, dynamic>, offset))
-        .toList();
+    return _list(data['appointments'], (m) => TodayAppointment.fromJson(m, offset));
   }
 
   Future<({bool autoApprove, int approved})> setAutoApprove(bool enabled) async {
@@ -211,16 +273,12 @@ class Repository {
 
   Future<List<BarberRequest>> barberRequests() async {
     final data = await _api.get('/barber/requests');
-    return (data['requests'] as List)
-        .map((r) => BarberRequest.fromJson(r as Map<String, dynamic>))
-        .toList();
+    return _list(data['requests'], BarberRequest.fromJson);
   }
 
   Future<List<BarberCustomer>> barberCustomers() async {
     final data = await _api.get('/barber/customers');
-    return (data['customers'] as List)
-        .map((c) => BarberCustomer.fromJson(c as Map<String, dynamic>))
-        .toList();
+    return _list(data['customers'], BarberCustomer.fromJson);
   }
 
   Future<void> decideRequest(String reservationId, bool accept) async {
@@ -233,9 +291,7 @@ class Repository {
     final data = await _api.get('/notifications');
     return (
       unread: data['unread'] as int,
-      items: (data['notifications'] as List)
-          .map((n) => AppNotification.fromJson(n as Map<String, dynamic>))
-          .toList(),
+      items: _list(data['notifications'], AppNotification.fromJson),
     );
   }
 
