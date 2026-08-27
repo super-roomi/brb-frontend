@@ -25,8 +25,16 @@ class ShopSummary {
   // Subscription-tier weight (plan monthly price); higher = better placement
   // in the quick-booking recommendation. 0 when absent.
   final int tierRank;
+  /// Flat IQD off each of two paired bookings when friends come together;
+  /// drives the deal badge on the shop card. 0 = this shop isn't running it.
+  final int referralDiscount;
+  // Distance from the point passed to /shops/nearby. Server-measured, so the
+  // client no longer needs every shop's coordinates to rank them. Null on
+  // every other endpoint, which don't take a reference point.
+  final double? distanceMeters;
 
   bool get hasLocation => latitude != null && longitude != null;
+  bool get hasReferralDeal => referralDiscount > 0;
 
   const ShopSummary({
     required this.id,
@@ -41,6 +49,8 @@ class ShopSummary {
     required this.ratingCount,
     required this.isFeatured,
     this.tierRank = 0,
+    this.referralDiscount = 0,
+    this.distanceMeters,
   });
 
   factory ShopSummary.fromJson(Map<String, dynamic> json) => ShopSummary(
@@ -52,10 +62,14 @@ class ShopSummary {
         city: City.fromJson(json['city'] as Map<String, dynamic>),
         latitude: (json['latitude'] as num?)?.toDouble(),
         longitude: (json['longitude'] as num?)?.toDouble(),
-        ratingAvg: (json['ratingAvg'] as num).toDouble(),
-        ratingCount: json['ratingCount'] as int,
+        // Null-safe: a missing/null rating from any endpoint must degrade to
+        // a sensible default, never crash the whole shop card.
+        ratingAvg: (json['ratingAvg'] as num?)?.toDouble() ?? 0,
+        ratingCount: json['ratingCount'] as int? ?? 0,
         isFeatured: json['isFeatured'] as bool? ?? false,
         tierRank: json['tierRank'] as int? ?? 0,
+        referralDiscount: json['referralDiscount'] as int? ?? 0,
+        distanceMeters: (json['distanceMeters'] as num?)?.toDouble(),
       );
 }
 
@@ -147,6 +161,9 @@ class ShopDetail {
   final double ratingAvg;
   final int ratingCount;
   final bool isFeatured;
+  /// Flat IQD off each of two paired bookings when friends come together.
+  /// 0 means this shop isn't running the offer, and the app hides it entirely.
+  final int referralDiscount;
   final SocialLinks social;
   final List<Service> services;
   final List<Barber> barbers;
@@ -169,6 +186,7 @@ class ShopDetail {
     required this.ratingAvg,
     required this.ratingCount,
     required this.isFeatured,
+    this.referralDiscount = 0,
     required this.social,
     required this.services,
     required this.barbers,
@@ -187,9 +205,10 @@ class ShopDetail {
         latitude: (json['latitude'] as num?)?.toDouble(),
         longitude: (json['longitude'] as num?)?.toDouble(),
         locationLabel: json['locationLabel'] as String?,
-        ratingAvg: (json['ratingAvg'] as num).toDouble(),
-        ratingCount: json['ratingCount'] as int,
+        ratingAvg: (json['ratingAvg'] as num?)?.toDouble() ?? 0,
+        ratingCount: json['ratingCount'] as int? ?? 0,
         isFeatured: json['isFeatured'] as bool? ?? false,
+        referralDiscount: json['referralDiscount'] as int? ?? 0,
         social: SocialLinks.fromJson(
             (json['social'] as Map<String, dynamic>?) ?? const {}),
         services: (json['services'] as List)
@@ -246,6 +265,10 @@ class ReservationShop {
   final String address;
   final String? imageUrl;
   final int utcOffsetMinutes;
+  /// The shop's bring-a-friend offer in IQD; 0 when it isn't running one.
+  /// Carried here so a booking card can offer the discount without fetching
+  /// the whole shop again.
+  final int referralDiscount;
 
   const ReservationShop({
     required this.id,
@@ -253,6 +276,7 @@ class ReservationShop {
     required this.address,
     required this.imageUrl,
     required this.utcOffsetMinutes,
+    this.referralDiscount = 0,
   });
 
   factory ReservationShop.fromJson(Map<String, dynamic> json) => ReservationShop(
@@ -261,6 +285,7 @@ class ReservationShop {
         address: json['address'] as String,
         imageUrl: json['imageUrl'] as String?,
         utcOffsetMinutes: json['utcOffsetMinutes'] as int,
+        referralDiscount: json['referralDiscount'] as int? ?? 0,
       );
 }
 
@@ -272,6 +297,22 @@ class Reservation {
   final ReservationShop shop;
   final Service service;
   final Barber? barber;
+  /// Bring-a-friend discount actually earned on this booking, in IQD. 0 until
+  /// both friends have scanned the barber's QR at the shop.
+  final int discountAmount;
+  /// What is actually due at the chair: the service price minus [discountAmount].
+  /// Sent by the server rather than derived here, so the app and the barber's
+  /// screen can never disagree about the amount.
+  final int payableAmount;
+  /// True when this is one cut of a "book for two" double booking.
+  final bool isDouble;
+  /// Shared by the two cuts of a double, so the app can collapse them into one
+  /// card. Null on an ordinary single booking.
+  final String? groupId;
+  /// On a double, the friend's name (on the friend's cut); null otherwise.
+  final String? guestName;
+
+  bool get hasDiscount => discountAmount > 0;
 
   const Reservation({
     required this.id,
@@ -281,6 +322,11 @@ class Reservation {
     required this.shop,
     required this.service,
     required this.barber,
+    this.discountAmount = 0,
+    required this.payableAmount,
+    this.isDouble = false,
+    this.groupId,
+    this.guestName,
   });
 
   factory Reservation.fromJson(Map<String, dynamic> json) => Reservation(
@@ -288,6 +334,12 @@ class Reservation {
         status: json['status'] as String,
         startsAt: DateTime.parse(json['startsAt'] as String),
         endsAt: DateTime.parse(json['endsAt'] as String),
+        discountAmount: json['discountAmount'] as int? ?? 0,
+        isDouble: json['isDouble'] as bool? ?? false,
+        groupId: json['groupId'] as String?,
+        guestName: json['guestName'] as String?,
+        payableAmount: json['payableAmount'] as int? ??
+            (json['service'] as Map<String, dynamic>)['price'] as int,
         shop: ReservationShop.fromJson(json['shop'] as Map<String, dynamic>),
         service: Service.fromJson(json['service'] as Map<String, dynamic>),
         barber: json['barber'] == null
@@ -301,12 +353,15 @@ class BarberProfile {
   final String name;
   final String shopName;
   final bool autoApprove;
+  /// The shop's bring-a-friend offer in IQD; 0 hides the check-in QR.
+  final int referralDiscount;
 
   const BarberProfile({
     required this.id,
     required this.name,
     required this.shopName,
     this.autoApprove = false,
+    this.referralDiscount = 0,
   });
 
   factory BarberProfile.fromJson(Map<String, dynamic> json) => BarberProfile(
@@ -314,6 +369,7 @@ class BarberProfile {
         name: json['name'] as String,
         shopName: (json['shop'] as Map<String, dynamic>)['name'] as String,
         autoApprove: json['autoApprove'] as bool? ?? false,
+        referralDiscount: json['referralDiscount'] as int? ?? 0,
       );
 }
 
@@ -326,6 +382,8 @@ class TodayAppointment {
   final DateTime startsAt;
   final int utcOffsetMinutes;
   final bool done;
+  /// One cut of a discounted "book for two" double.
+  final bool isDouble;
 
   const TodayAppointment({
     required this.id,
@@ -336,6 +394,7 @@ class TodayAppointment {
     required this.startsAt,
     required this.utcOffsetMinutes,
     required this.done,
+    this.isDouble = false,
   });
 
   factory TodayAppointment.fromJson(Map<String, dynamic> json, int utcOffsetMinutes) =>
@@ -348,6 +407,7 @@ class TodayAppointment {
         startsAt: DateTime.parse(json['startsAt'] as String),
         utcOffsetMinutes: utcOffsetMinutes,
         done: json['done'] as bool? ?? false,
+        isDouble: json['isDouble'] as bool? ?? false,
       );
 }
 
@@ -391,6 +451,8 @@ class BarberRequest {
   final int price;
   final DateTime startsAt;
   final int utcOffsetMinutes;
+  /// One cut of a discounted "book for two" double.
+  final bool isDouble;
 
   const BarberRequest({
     required this.id,
@@ -400,10 +462,12 @@ class BarberRequest {
     required this.price,
     required this.startsAt,
     required this.utcOffsetMinutes,
+    this.isDouble = false,
   });
 
   factory BarberRequest.fromJson(Map<String, dynamic> json) => BarberRequest(
         id: json['id'] as String,
+        isDouble: json['isDouble'] as bool? ?? false,
         serviceName: json['serviceName'] as String,
         durationMin: json['durationMin'] as int,
         customerName: json['customerName'] as String,
@@ -495,12 +559,26 @@ class UserProfile {
   final String id;
   final String email;
   final String? name;
+  // True once the user has set their display name on the first-login name
+  // screen. The name is chosen exactly once and then locked — there is no
+  // rename. While false, the app routes the user to the name screen.
+  final bool nameChosen;
 
-  const UserProfile({required this.id, required this.email, this.name});
+  const UserProfile({
+    required this.id,
+    required this.email,
+    this.name,
+    this.nameChosen = false,
+  });
 
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
         id: json['id'] as String,
         email: json['email'] as String,
         name: json['name'] as String?,
+        nameChosen: json['nameChosen'] as bool? ?? false,
       );
 }
+
+/// The caller's side of a bring-a-friend pair.
+///
+

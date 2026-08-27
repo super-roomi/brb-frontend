@@ -67,8 +67,11 @@ class AuthController extends ChangeNotifier {
     _refreshBarber();
   }
 
-  Future<void> updateName(String name) async {
-    user = await _repo.updateName(name);
+  /// One-time display-name set on the first-login name screen. The server
+  /// moderates the name and refuses a second set; on success `nameChosen`
+  /// flips true, which advances AuthGate out of the name screen.
+  Future<void> setName(String name) async {
+    user = await _repo.setName(name);
     notifyListeners();
   }
 

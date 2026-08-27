@@ -8,6 +8,7 @@ import 'l10n/app_localizations.dart';
 import 'l10n_helpers.dart';
 import 'screens/barber_dashboard_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/name_entry_screen.dart';
 import 'screens/shell.dart';
 import 'services/push_service.dart';
 import 'state/auth_controller.dart';
@@ -105,16 +106,20 @@ class AuthGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Listen to just the two fields that pick the root screen — profile edits
-    // (name changes etc.) also notifyListeners() and shouldn't rebuild here.
-    final (status, isBarber) = context.select<AuthController, (AuthStatus, bool)>(
-      (a) => (a.status, a.isBarber),
+    // Listen to just the fields that pick the root screen. nameChosen is one of
+    // them: a first-login user sets their name once, and flipping the flag
+    // advances the gate from the name screen into the app.
+    final (status, isBarber, nameChosen) =
+        context.select<AuthController, (AuthStatus, bool, bool)>(
+      (a) => (a.status, a.isBarber, a.user?.nameChosen ?? true),
     );
     return switch (status) {
       AuthStatus.restoring => const Scaffold(
           body: Center(child: CircularProgressIndicator()),
         ),
       AuthStatus.signedOut => const LoginScreen(),
+      // First login: choose a display name once before entering the app.
+      AuthStatus.signedIn when !nameChosen => const NameEntryScreen(),
       // Barbers land on their dashboard (Requests first); customers on the app.
       AuthStatus.signedIn =>
         isBarber ? const BarberDashboardScreen(asHome: true) : const Shell(),

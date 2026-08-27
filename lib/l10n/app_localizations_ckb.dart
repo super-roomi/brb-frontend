@@ -326,10 +326,17 @@ class AppLocalizationsCkb extends AppLocalizations {
   String get welcome => 'بەخێربێیت';
 
   @override
-  String get editName => 'دەستکاری ناو';
+  String get yourName => 'ناوت';
 
   @override
-  String get yourName => 'ناوت';
+  String get nameScreenTitle => 'ناوت چییە؟';
+
+  @override
+  String get nameScreenBody =>
+      'بەم شێوەیە سەرتاشەکان دەتبینن. ناوت تەنها جارێک دادەنرێت و دواتر ناگۆڕدرێت، بۆیە ئەو ناوە هەڵبژێرە کە دەتەوێت بیهێڵیتەوە.';
+
+  @override
+  String get nameContinue => 'بەردەوامبوون';
 
   @override
   String get signOut => 'چوونەدەرەوە';
@@ -426,6 +433,42 @@ class AppLocalizationsCkb extends AppLocalizations {
   String get weekday6 => 'شەممە';
 
   @override
+  String get month1 => 'کانوونی دووەم';
+
+  @override
+  String get month2 => 'شوبات';
+
+  @override
+  String get month3 => 'ئازار';
+
+  @override
+  String get month4 => 'نیسان';
+
+  @override
+  String get month5 => 'ئایار';
+
+  @override
+  String get month6 => 'حوزەیران';
+
+  @override
+  String get month7 => 'تەمموز';
+
+  @override
+  String get month8 => 'ئاب';
+
+  @override
+  String get month9 => 'ئەیلوول';
+
+  @override
+  String get month10 => 'تشرینی یەکەم';
+
+  @override
+  String get month11 => 'تشرینی دووەم';
+
+  @override
+  String get month12 => 'کانوونی یەکەم';
+
+  @override
   String currencyIqd(Object amount) {
     return '$amount د.ع';
   }
@@ -504,4 +547,285 @@ class AppLocalizationsCkb extends AppLocalizations {
 
   @override
   String get dayAfterTomorrow => 'دووسبەی';
+
+  @override
+  String get nextUp => 'دواتر';
+
+  @override
+  String get startingNow => 'ئێستا';
+
+  @override
+  String get inProgressLabel => 'لە بەردەوامبووندایە';
+
+  @override
+  String startsInMin(Object count) {
+    return 'دوای $count خولەک';
+  }
+
+  @override
+  String startsInHours(Object count) {
+    return 'دوای $count کاتژمێر';
+  }
+
+  @override
+  String startsInDays(Object count) {
+    return 'دوای $count ڕۆژ';
+  }
+
+  @override
+  String get nothingLeftToday => 'هیچ کاتێک نەماوە بۆ ئەمڕۆ';
+
+  @override
+  String get declineQuestion => 'ئەم داواکارییە ڕەت بکرێتەوە؟';
+
+  @override
+  String declineBody(Object customer, Object service) {
+    return 'بە $customer ڕادەگەیەنرێت کە حیجزی $service پەسەند نەکرا.';
+  }
+
+  @override
+  String get expectedToday => 'چاوەڕوانکراو ئەمڕۆ';
+
+  @override
+  String get reservationsLabel => 'حیجزەکان';
+
+  @override
+  String nDone(Object count) {
+    return '$count تەواوبوو';
+  }
+
+  @override
+  String get allClearToday => 'هیچ کاتێک نەماوە';
+
+  @override
+  String get ifAllAccepted => 'ئەگەر هەموو پەسەندکرا';
+
+  @override
+  String get newRequests => 'داواکاری نوێ';
+
+  @override
+  String get todaysReservations => 'حیجزەکانی ئەمڕۆ';
+
+  @override
+  String get avgPerCut => 'تێکڕا بۆ هەر قژبڕین';
+
+  @override
+  String get pendingRequests => 'داواکاری چاوەڕوان';
+
+  @override
+  String get requestAccepted => 'داواکاری پەسەندکرا';
+
+  @override
+  String get requestDeclined => 'داواکاری ڕەتکرایەوە';
+
+  @override
+  String get bringAFriend => 'هاوڕێیەک بهێنە';
+
+  @override
+  String bringAFriendOffer(Object amount) {
+    return 'تۆ و هاوڕێکەت هەریەکە $amount داشکاندن وەردەگرن';
+  }
+
+  @override
+  String get bringAFriendHow =>
+      'کۆدەکەت هاوبەش بکە، پێکەوە حجز بکەن، پاشان هەردووکتان کۆدی سەرتاشەکە سکان بکەن.';
+
+  @override
+  String get yourInviteCode => 'کۆدی بانگهێشتنەکەت';
+
+  @override
+  String get shareCode => 'هاوبەشکردنی کۆد';
+
+  @override
+  String get codeCopied => 'کۆد کۆپی کرا';
+
+  @override
+  String get haveACode => 'کۆدی هاوڕێیەکت هەیە؟';
+
+  @override
+  String get enterCode => 'کۆد بنووسە';
+
+  @override
+  String get joinWithCode => 'کۆد بەکاربهێنە';
+
+  @override
+  String get friendJoined => 'هاوڕێکەت بەشدار بوو';
+
+  @override
+  String get waitingForFriend => 'چاوەڕوانی هاوڕێیەک بۆ بەکارهێنانی کۆدەکەت';
+
+  @override
+  String get scanAtShop => 'لە شوێنەکە سکان بکە';
+
+  @override
+  String get scanBarberCode => 'کۆدی سەرتاشەکە سکان بکە';
+
+  @override
+  String get youScanned => 'تۆ سکانت کرد';
+
+  @override
+  String get friendScannedYet => 'چاوەڕوانی سکانی هاوڕێکەت';
+
+  @override
+  String get discountApplied => 'داشکاندن جێبەجێ کرا';
+
+  @override
+  String discountEarned(Object amount) {
+    return 'هەریەکەتان $amount داشکاندنتان وەرگرت';
+  }
+
+  @override
+  String get referralVoided => 'ئەم پێشکەشکراوە چیتر بەردەست نییە';
+
+  @override
+  String get showThisCode => 'ئەمە پیشانی کڕیارەکانت بدە';
+
+  @override
+  String get referralCheckIn => 'تۆمارکردنی هاوڕێ هێنان';
+
+  @override
+  String get qrRefreshes => 'ئەم کۆدە بەخۆکارانە نوێ دەبێتەوە';
+
+  @override
+  String bothMustScan(Object amount) {
+    return 'هەردوو هاوڕێ ئەم کۆدە سکان دەکەن بۆ $amount داشکاندن بۆ هەریەکە';
+  }
+
+  @override
+  String get youPay => 'دەدەیت';
+
+  @override
+  String wasPrice(Object amount) {
+    return 'پێشتر $amount';
+  }
+
+  @override
+  String get bookForTwo => 'بۆ دوو کەس حیجز بکە';
+
+  @override
+  String bookForTwoSub(Object amount) {
+    return 'تۆ و هاوڕێکەت، هەریەکە $amount داشکاندن';
+  }
+
+  @override
+  String get yourCut => 'قژبڕینی خۆت';
+
+  @override
+  String get friendsCut => 'قژبڕینی هاوڕێکەت';
+
+  @override
+  String get friendsName => 'ناوی هاوڕێ (ئارەزوومەندانە)';
+
+  @override
+  String get friendsNameHint => 'وەک: کاروان';
+
+  @override
+  String doubleSummary(Object total, Object saved) {
+    return '٢ قژبڕین · $total · $saved پاشەکەوت';
+  }
+
+  @override
+  String confirmDouble(Object total) {
+    return 'هەردووکیان حیجز بکە · $total';
+  }
+
+  @override
+  String get doubleBooked => 'بۆ دوو کەس حیجز کرا!';
+
+  @override
+  String get doubleBadge => 'دووانە';
+
+  @override
+  String get pickTwoServices => 'بۆ هەریەکەتان خزمەتگوزاریەک هەڵبژێرە';
+
+  @override
+  String get friendDeal => 'هاوڕێیەک بهێنە';
+
+  @override
+  String amountOff(Object amount) {
+    return '$amount داشکاندن';
+  }
+
+  @override
+  String get limitedDeal => 'داشکاندنی کاتی';
+
+  @override
+  String bookForTwoBanner(Object amount) {
+    return 'بۆ دوو کەس حیجز بکە و هەریەکە $amount پاشەکەوت بکە';
+  }
+
+  @override
+  String appVersion(Object version) {
+    return 'وەشان $version';
+  }
+
+  @override
+  String get doubleDealLabel => 'داشکاندنی هاوڕێ هێنان';
+
+  @override
+  String get yourCutLabel => 'تۆ';
+
+  @override
+  String get totalForTwo => 'کۆی گشتی بۆ دوو کەس';
+
+  @override
+  String get onboardingSkip => 'بازیبدە';
+
+  @override
+  String get onboardingNext => 'دواتر';
+
+  @override
+  String get onboardingStart => 'دەستپێبکە';
+
+  @override
+  String get replayTour => 'دووبارە پیشاندانی ڕێنمایی';
+
+  @override
+  String get obCustomer1Title => 'سەرتاشخانەکەت بدۆزەوە';
+
+  @override
+  String get obCustomer1Body =>
+      'لە شاردا بگەڕێ یان با نزیکترین شوێنەکانت بۆ هەڵبژێرین.';
+
+  @override
+  String get obCustomer2Title => 'لە چەند چرکەیەکدا حیجز بکە';
+
+  @override
+  String get obCustomer2Body =>
+      'خزمەتگوزاری و سەرتاش و کات هەڵبژێرە. سەرتاشەکە پشتڕاستی دەکاتەوە.';
+
+  @override
+  String get obCustomer3Title => 'هاوڕێیەک بهێنە، هەردووکتان پاشەکەوت بکەن';
+
+  @override
+  String get obCustomer3Body =>
+      'لە شوێنە بەشداربووەکاندا دوو قژبڕین پێکەوە حیجز بکەن و هەریەکەتان داشکاندن وەردەگرن.';
+
+  @override
+  String get obCustomer4Title => 'هیچ کاتێک لەدەست مەدە';
+
+  @override
+  String get obCustomer4Body =>
+      'هەموو حیجزەکانت لە یەک شوێندان، و پێش کاتەکەت بیرت دەخەینەوە.';
+
+  @override
+  String get obBarber1Title => 'داواکاریەکانت';
+
+  @override
+  String get obBarber1Body =>
+      'داواکاریە نوێیەکان لێرە دێن. بە یەک نەقاندن قبووڵ یان ڕەتیان بکەرەوە.';
+
+  @override
+  String get obBarber2Title => 'ڕۆژەکەت لەبەرچاو';
+
+  @override
+  String get obBarber2Body =>
+      'کاتەکانی ئەمڕۆ بە ڕیزبەندی ببینە، یان قبووڵکردنی خۆکار چالاک بکە.';
+
+  @override
+  String get obBarber3Title => 'کارەکەت بناسە';
+
+  @override
+  String get obBarber3Body =>
+      'قژبڕین و داهات و ئەو کڕیارانە بەدواداچوون بکە کە دێنەوە.';
 }

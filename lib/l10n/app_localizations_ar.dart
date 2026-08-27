@@ -322,10 +322,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get welcome => 'مرحباً';
 
   @override
-  String get editName => 'تعديل الاسم';
+  String get yourName => 'اسمك';
 
   @override
-  String get yourName => 'اسمك';
+  String get nameScreenTitle => 'ما اسمك؟';
+
+  @override
+  String get nameScreenBody =>
+      'هكذا سيراك الحلاقون. يُضبط اسمك مرة واحدة ولا يمكن تغييره لاحقاً، فاختر الاسم الذي تريد الاحتفاظ به.';
+
+  @override
+  String get nameContinue => 'متابعة';
 
   @override
   String get signOut => 'تسجيل الخروج';
@@ -421,6 +428,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get weekday6 => 'السبت';
 
   @override
+  String get month1 => 'كانون الثاني';
+
+  @override
+  String get month2 => 'شباط';
+
+  @override
+  String get month3 => 'آذار';
+
+  @override
+  String get month4 => 'نيسان';
+
+  @override
+  String get month5 => 'أيار';
+
+  @override
+  String get month6 => 'حزيران';
+
+  @override
+  String get month7 => 'تموز';
+
+  @override
+  String get month8 => 'آب';
+
+  @override
+  String get month9 => 'أيلول';
+
+  @override
+  String get month10 => 'تشرين الأول';
+
+  @override
+  String get month11 => 'تشرين الثاني';
+
+  @override
+  String get month12 => 'كانون الأول';
+
+  @override
   String currencyIqd(Object amount) {
     return '$amount د.ع';
   }
@@ -498,4 +541,284 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dayAfterTomorrow => 'بعد غد';
+
+  @override
+  String get nextUp => 'التالي';
+
+  @override
+  String get startingNow => 'الآن';
+
+  @override
+  String get inProgressLabel => 'جارٍ الآن';
+
+  @override
+  String startsInMin(Object count) {
+    return 'بعد $count دقيقة';
+  }
+
+  @override
+  String startsInHours(Object count) {
+    return 'بعد $count ساعة';
+  }
+
+  @override
+  String startsInDays(Object count) {
+    return 'بعد $count يوم';
+  }
+
+  @override
+  String get nothingLeftToday => 'لا مواعيد متبقية اليوم';
+
+  @override
+  String get declineQuestion => 'رفض هذا الطلب؟';
+
+  @override
+  String declineBody(Object customer, Object service) {
+    return 'سيتم إبلاغ $customer بأن حجز $service لم يُقبل.';
+  }
+
+  @override
+  String get expectedToday => 'المتوقّع اليوم';
+
+  @override
+  String get reservationsLabel => 'الحجوزات';
+
+  @override
+  String nDone(Object count) {
+    return '$count مكتمل';
+  }
+
+  @override
+  String get allClearToday => 'لا مواعيد متبقية';
+
+  @override
+  String get ifAllAccepted => 'عند قبول الكل';
+
+  @override
+  String get newRequests => 'طلبات جديدة';
+
+  @override
+  String get todaysReservations => 'حجوزات اليوم';
+
+  @override
+  String get avgPerCut => 'المتوسط لكل قصّة';
+
+  @override
+  String get pendingRequests => 'طلبات معلّقة';
+
+  @override
+  String get requestAccepted => 'تم قبول الطلب';
+
+  @override
+  String get requestDeclined => 'تم رفض الطلب';
+
+  @override
+  String get bringAFriend => 'أحضر صديقًا';
+
+  @override
+  String bringAFriendOffer(Object amount) {
+    return 'تحصل أنت وصديقك على خصم $amount لكل منكما';
+  }
+
+  @override
+  String get bringAFriendHow =>
+      'شارك رمزك، احجزا معًا، ثم امسحا رمز الحلّاق في الصالون.';
+
+  @override
+  String get yourInviteCode => 'رمز الدعوة الخاص بك';
+
+  @override
+  String get shareCode => 'مشاركة الرمز';
+
+  @override
+  String get codeCopied => 'تم نسخ الرمز';
+
+  @override
+  String get haveACode => 'لديك رمز من صديق؟';
+
+  @override
+  String get enterCode => 'أدخل الرمز';
+
+  @override
+  String get joinWithCode => 'استخدم الرمز';
+
+  @override
+  String get friendJoined => 'انضم صديقك';
+
+  @override
+  String get waitingForFriend => 'بانتظار صديق يستخدم رمزك';
+
+  @override
+  String get scanAtShop => 'امسح الرمز في الصالون';
+
+  @override
+  String get scanBarberCode => 'امسح رمز الحلّاق';
+
+  @override
+  String get youScanned => 'تم المسح';
+
+  @override
+  String get friendScannedYet => 'بانتظار مسح صديقك';
+
+  @override
+  String get discountApplied => 'تم تطبيق الخصم';
+
+  @override
+  String discountEarned(Object amount) {
+    return 'حصل كل منكما على خصم $amount';
+  }
+
+  @override
+  String get referralVoided => 'هذا العرض لم يعد متاحًا';
+
+  @override
+  String get showThisCode => 'اعرض هذا على عملائك';
+
+  @override
+  String get referralCheckIn => 'تسجيل عرض أحضر صديقًا';
+
+  @override
+  String get qrRefreshes => 'يتم تحديث هذا الرمز تلقائيًا';
+
+  @override
+  String bothMustScan(Object amount) {
+    return 'يمسح الصديقان هذا الرمز للحصول على خصم $amount لكل منهما';
+  }
+
+  @override
+  String get youPay => 'تدفع';
+
+  @override
+  String wasPrice(Object amount) {
+    return 'كان $amount';
+  }
+
+  @override
+  String get bookForTwo => 'احجز لشخصين';
+
+  @override
+  String bookForTwoSub(Object amount) {
+    return 'أنت وصديقك، خصم $amount لكل منكما';
+  }
+
+  @override
+  String get yourCut => 'حلاقتك';
+
+  @override
+  String get friendsCut => 'حلاقة صديقك';
+
+  @override
+  String get friendsName => 'اسم الصديق (اختياري)';
+
+  @override
+  String get friendsNameHint => 'مثال: كروان';
+
+  @override
+  String doubleSummary(Object total, Object saved) {
+    return 'حلاقتان · $total · وفّر $saved';
+  }
+
+  @override
+  String confirmDouble(Object total) {
+    return 'احجز الاثنين · $total';
+  }
+
+  @override
+  String get doubleBooked => 'تم الحجز لشخصين!';
+
+  @override
+  String get doubleBadge => 'مزدوج';
+
+  @override
+  String get pickTwoServices => 'اختر خدمة لكل منكما';
+
+  @override
+  String get friendDeal => 'أحضر صديقًا';
+
+  @override
+  String amountOff(Object amount) {
+    return 'خصم $amount';
+  }
+
+  @override
+  String get limitedDeal => 'عرض محدود';
+
+  @override
+  String bookForTwoBanner(Object amount) {
+    return 'احجز لشخصين ووفّر كل منكما $amount';
+  }
+
+  @override
+  String appVersion(Object version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get doubleDealLabel => 'عرض أحضر صديقًا';
+
+  @override
+  String get yourCutLabel => 'أنت';
+
+  @override
+  String get totalForTwo => 'الإجمالي لشخصين';
+
+  @override
+  String get onboardingSkip => 'تخطٍ';
+
+  @override
+  String get onboardingNext => 'التالي';
+
+  @override
+  String get onboardingStart => 'لنبدأ';
+
+  @override
+  String get replayTour => 'إعادة الجولة التعريفية';
+
+  @override
+  String get obCustomer1Title => 'اعثر على صالونك';
+
+  @override
+  String get obCustomer1Body =>
+      'ابحث في المدينة أو دعنا نختار أقرب الصالونات إليك.';
+
+  @override
+  String get obCustomer2Title => 'احجز خلال ثوانٍ';
+
+  @override
+  String get obCustomer2Body =>
+      'اختر الخدمة والحلاق والوقت. الحلاق يؤكّد الحجز.';
+
+  @override
+  String get obCustomer3Title => 'أحضر صديقًا ووفّرا معًا';
+
+  @override
+  String get obCustomer3Body =>
+      'احجزا حلاقتين معًا في الصالونات المشاركة ويحصل كل منكما على خصم.';
+
+  @override
+  String get obCustomer4Title => 'لا تفوّت موعدك';
+
+  @override
+  String get obCustomer4Body => 'كل حجوزاتك في مكان واحد، ونذكّرك قبل موعدك.';
+
+  @override
+  String get obBarber1Title => 'طلباتك';
+
+  @override
+  String get obBarber1Body =>
+      'طلبات الحجز الجديدة تصل هنا. اقبلها أو ارفضها بنقرة واحدة.';
+
+  @override
+  String get obBarber2Title => 'يومك أمامك';
+
+  @override
+  String get obBarber2Body =>
+      'شاهد مواعيد اليوم بالترتيب، أو فعّل القبول التلقائي ليؤكّدها عنك.';
+
+  @override
+  String get obBarber3Title => 'اعرف عملك';
+
+  @override
+  String get obBarber3Body =>
+      'تابع حلاقاتك وأرباحك والزبائن الذين يعودون إليك.';
 }

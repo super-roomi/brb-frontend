@@ -71,7 +71,9 @@ class Repository {
     await _api.clearTokens();
   }
 
-  Future<UserProfile> updateName(String name) async {
+  /// One-time display-name set (first-login name screen). The server moderates
+  /// the name and rejects a second set; the caller surfaces the error.
+  Future<UserProfile> setName(String name) async {
     final data = await _api.patch('/auth/me', body: {'name': name});
     return UserProfile.fromJson(data['user'] as Map<String, dynamic>);
   }

@@ -670,17 +670,29 @@ abstract class AppLocalizations {
   /// **'Welcome'**
   String get welcome;
 
-  /// No description provided for @editName.
-  ///
-  /// In en, this message translates to:
-  /// **'EDIT NAME'**
-  String get editName;
-
   /// No description provided for @yourName.
   ///
   /// In en, this message translates to:
   /// **'Your name'**
   String get yourName;
+
+  /// No description provided for @nameScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s your name?'**
+  String get nameScreenTitle;
+
+  /// No description provided for @nameScreenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how barbers will see you. Your name is set once and can\'t be changed later, so pick the one you want to keep.'**
+  String get nameScreenBody;
+
+  /// No description provided for @nameContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'CONTINUE'**
+  String get nameContinue;
 
   /// No description provided for @signOut.
   ///
@@ -862,6 +874,78 @@ abstract class AppLocalizations {
   /// **'Saturday'**
   String get weekday6;
 
+  /// No description provided for @month1.
+  ///
+  /// In en, this message translates to:
+  /// **'January'**
+  String get month1;
+
+  /// No description provided for @month2.
+  ///
+  /// In en, this message translates to:
+  /// **'February'**
+  String get month2;
+
+  /// No description provided for @month3.
+  ///
+  /// In en, this message translates to:
+  /// **'March'**
+  String get month3;
+
+  /// No description provided for @month4.
+  ///
+  /// In en, this message translates to:
+  /// **'April'**
+  String get month4;
+
+  /// No description provided for @month5.
+  ///
+  /// In en, this message translates to:
+  /// **'May'**
+  String get month5;
+
+  /// No description provided for @month6.
+  ///
+  /// In en, this message translates to:
+  /// **'June'**
+  String get month6;
+
+  /// No description provided for @month7.
+  ///
+  /// In en, this message translates to:
+  /// **'July'**
+  String get month7;
+
+  /// No description provided for @month8.
+  ///
+  /// In en, this message translates to:
+  /// **'August'**
+  String get month8;
+
+  /// No description provided for @month9.
+  ///
+  /// In en, this message translates to:
+  /// **'September'**
+  String get month9;
+
+  /// No description provided for @month10.
+  ///
+  /// In en, this message translates to:
+  /// **'October'**
+  String get month10;
+
+  /// No description provided for @month11.
+  ///
+  /// In en, this message translates to:
+  /// **'November'**
+  String get month11;
+
+  /// No description provided for @month12.
+  ///
+  /// In en, this message translates to:
+  /// **'December'**
+  String get month12;
+
   /// No description provided for @currencyIqd.
   ///
   /// In en, this message translates to:
@@ -1005,6 +1089,492 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'After tomorrow'**
   String get dayAfterTomorrow;
+
+  /// No description provided for @nextUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Next up'**
+  String get nextUp;
+
+  /// No description provided for @startingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get startingNow;
+
+  /// No description provided for @inProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get inProgressLabel;
+
+  /// No description provided for @startsInMin.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count} min'**
+  String startsInMin(Object count);
+
+  /// No description provided for @startsInHours.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count} h'**
+  String startsInHours(Object count);
+
+  /// No description provided for @startsInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count} d'**
+  String startsInDays(Object count);
+
+  /// No description provided for @nothingLeftToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left today'**
+  String get nothingLeftToday;
+
+  /// No description provided for @declineQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this request?'**
+  String get declineQuestion;
+
+  /// No description provided for @declineBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{customer} will be told their {service} booking wasn\'t accepted.'**
+  String declineBody(Object customer, Object service);
+
+  /// No description provided for @expectedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected today'**
+  String get expectedToday;
+
+  /// No description provided for @reservationsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reservations'**
+  String get reservationsLabel;
+
+  /// No description provided for @nDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done'**
+  String nDone(Object count);
+
+  /// No description provided for @allClearToday.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up'**
+  String get allClearToday;
+
+  /// No description provided for @ifAllAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'if all accepted'**
+  String get ifAllAccepted;
+
+  /// No description provided for @newRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'New requests'**
+  String get newRequests;
+
+  /// No description provided for @todaysReservations.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s reservations'**
+  String get todaysReservations;
+
+  /// No description provided for @avgPerCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg / cut'**
+  String get avgPerCut;
+
+  /// No description provided for @pendingRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending requests'**
+  String get pendingRequests;
+
+  /// No description provided for @requestAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Request accepted'**
+  String get requestAccepted;
+
+  /// No description provided for @requestDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Request declined'**
+  String get requestDeclined;
+
+  /// No description provided for @bringAFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring a friend'**
+  String get bringAFriend;
+
+  /// No description provided for @bringAFriendOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'You and a friend each get {amount} off'**
+  String bringAFriendOffer(Object amount);
+
+  /// No description provided for @bringAFriendHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your code, book together, then both scan the barber\'s code at the shop.'**
+  String get bringAFriendHow;
+
+  /// No description provided for @yourInviteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your invite code'**
+  String get yourInviteCode;
+
+  /// No description provided for @shareCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Share code'**
+  String get shareCode;
+
+  /// No description provided for @codeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get codeCopied;
+
+  /// No description provided for @haveACode.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a friend\'s code?'**
+  String get haveACode;
+
+  /// No description provided for @enterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code'**
+  String get enterCode;
+
+  /// No description provided for @joinWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use code'**
+  String get joinWithCode;
+
+  /// No description provided for @friendJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friend joined'**
+  String get friendJoined;
+
+  /// No description provided for @waitingForFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a friend to use your code'**
+  String get waitingForFriend;
+
+  /// No description provided for @scanAtShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan at the shop'**
+  String get scanAtShop;
+
+  /// No description provided for @scanBarberCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the barber\'s code'**
+  String get scanBarberCode;
+
+  /// No description provided for @youScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve scanned'**
+  String get youScanned;
+
+  /// No description provided for @friendScannedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your friend to scan'**
+  String get friendScannedYet;
+
+  /// No description provided for @discountApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount applied'**
+  String get discountApplied;
+
+  /// No description provided for @discountEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'You each got {amount} off'**
+  String discountEarned(Object amount);
+
+  /// No description provided for @referralVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'This offer is no longer available'**
+  String get referralVoided;
+
+  /// No description provided for @showThisCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this to your customers'**
+  String get showThisCode;
+
+  /// No description provided for @referralCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring-a-friend check-in'**
+  String get referralCheckIn;
+
+  /// No description provided for @qrRefreshes.
+  ///
+  /// In en, this message translates to:
+  /// **'This code refreshes automatically'**
+  String get qrRefreshes;
+
+  /// No description provided for @bothMustScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Both friends scan this code to get {amount} off each'**
+  String bothMustScan(Object amount);
+
+  /// No description provided for @youPay.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay'**
+  String get youPay;
+
+  /// No description provided for @wasPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'was {amount}'**
+  String wasPrice(Object amount);
+
+  /// No description provided for @bookForTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Book for two'**
+  String get bookForTwo;
+
+  /// No description provided for @bookForTwoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'You and a friend, {amount} off each'**
+  String bookForTwoSub(Object amount);
+
+  /// No description provided for @yourCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cut'**
+  String get yourCut;
+
+  /// No description provided for @friendsCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend\'s cut'**
+  String get friendsCut;
+
+  /// No description provided for @friendsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend\'s name (optional)'**
+  String get friendsName;
+
+  /// No description provided for @friendsNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Karwan'**
+  String get friendsNameHint;
+
+  /// No description provided for @doubleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'2 cuts · {total} · save {saved}'**
+  String doubleSummary(Object total, Object saved);
+
+  /// No description provided for @confirmDouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Book both · {total}'**
+  String confirmDouble(Object total);
+
+  /// No description provided for @doubleBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked for two!'**
+  String get doubleBooked;
+
+  /// No description provided for @doubleBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'DOUBLE'**
+  String get doubleBadge;
+
+  /// No description provided for @pickTwoServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a service for each of you'**
+  String get pickTwoServices;
+
+  /// No description provided for @friendDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'BRING A FRIEND'**
+  String get friendDeal;
+
+  /// No description provided for @amountOff.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} OFF'**
+  String amountOff(Object amount);
+
+  /// No description provided for @limitedDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'LIMITED DEAL'**
+  String get limitedDeal;
+
+  /// No description provided for @bookForTwoBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Book for two and you each save {amount}'**
+  String bookForTwoBanner(Object amount);
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appVersion(Object version);
+
+  /// No description provided for @doubleDealLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'BRING-A-FRIEND DEAL'**
+  String get doubleDealLabel;
+
+  /// No description provided for @yourCutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get yourCutLabel;
+
+  /// No description provided for @totalForTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Total for two'**
+  String get totalForTwo;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingStart;
+
+  /// No description provided for @replayTour.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay the tour'**
+  String get replayTour;
+
+  /// No description provided for @obCustomer1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Find your barbershop'**
+  String get obCustomer1Title;
+
+  /// No description provided for @obCustomer1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the city or let us pick the nearest shops to you.'**
+  String get obCustomer1Body;
+
+  /// No description provided for @obCustomer2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Book in seconds'**
+  String get obCustomer2Title;
+
+  /// No description provided for @obCustomer2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a service, a barber and a time. The barber confirms it.'**
+  String get obCustomer2Body;
+
+  /// No description provided for @obCustomer3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring a friend, both save'**
+  String get obCustomer3Title;
+
+  /// No description provided for @obCustomer3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Book two cuts together at taking-part shops and you each get money off.'**
+  String get obCustomer3Body;
+
+  /// No description provided for @obCustomer4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Never miss a cut'**
+  String get obCustomer4Title;
+
+  /// No description provided for @obCustomer4Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bookings live in one place, and we remind you before you\'re due.'**
+  String get obCustomer4Body;
+
+  /// No description provided for @obBarber1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your requests'**
+  String get obBarber1Title;
+
+  /// No description provided for @obBarber1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'New booking requests land here. Accept or decline in one tap.'**
+  String get obBarber1Body;
+
+  /// No description provided for @obBarber2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day at a glance'**
+  String get obBarber2Title;
+
+  /// No description provided for @obBarber2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'See today\'s appointments in order, or switch on auto-approve to confirm them for you.'**
+  String get obBarber2Body;
+
+  /// No description provided for @obBarber3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Know your business'**
+  String get obBarber3Title;
+
+  /// No description provided for @obBarber3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your cuts, your earnings and the customers who keep coming back.'**
+  String get obBarber3Body;
 }
 
 class _AppLocalizationsDelegate

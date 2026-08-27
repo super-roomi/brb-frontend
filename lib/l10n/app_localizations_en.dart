@@ -323,10 +323,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcome => 'Welcome';
 
   @override
-  String get editName => 'EDIT NAME';
+  String get yourName => 'Your name';
 
   @override
-  String get yourName => 'Your name';
+  String get nameScreenTitle => 'What\'s your name?';
+
+  @override
+  String get nameScreenBody =>
+      'This is how barbers will see you. Your name is set once and can\'t be changed later, so pick the one you want to keep.';
+
+  @override
+  String get nameContinue => 'CONTINUE';
 
   @override
   String get signOut => 'SIGN OUT';
@@ -422,6 +429,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekday6 => 'Saturday';
 
   @override
+  String get month1 => 'January';
+
+  @override
+  String get month2 => 'February';
+
+  @override
+  String get month3 => 'March';
+
+  @override
+  String get month4 => 'April';
+
+  @override
+  String get month5 => 'May';
+
+  @override
+  String get month6 => 'June';
+
+  @override
+  String get month7 => 'July';
+
+  @override
+  String get month8 => 'August';
+
+  @override
+  String get month9 => 'September';
+
+  @override
+  String get month10 => 'October';
+
+  @override
+  String get month11 => 'November';
+
+  @override
+  String get month12 => 'December';
+
+  @override
   String currencyIqd(Object amount) {
     return '$amount IQD';
   }
@@ -500,4 +543,285 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dayAfterTomorrow => 'After tomorrow';
+
+  @override
+  String get nextUp => 'Next up';
+
+  @override
+  String get startingNow => 'Now';
+
+  @override
+  String get inProgressLabel => 'In progress';
+
+  @override
+  String startsInMin(Object count) {
+    return 'in $count min';
+  }
+
+  @override
+  String startsInHours(Object count) {
+    return 'in $count h';
+  }
+
+  @override
+  String startsInDays(Object count) {
+    return 'in $count d';
+  }
+
+  @override
+  String get nothingLeftToday => 'Nothing left today';
+
+  @override
+  String get declineQuestion => 'Decline this request?';
+
+  @override
+  String declineBody(Object customer, Object service) {
+    return '$customer will be told their $service booking wasn\'t accepted.';
+  }
+
+  @override
+  String get expectedToday => 'Expected today';
+
+  @override
+  String get reservationsLabel => 'Reservations';
+
+  @override
+  String nDone(Object count) {
+    return '$count done';
+  }
+
+  @override
+  String get allClearToday => 'All caught up';
+
+  @override
+  String get ifAllAccepted => 'if all accepted';
+
+  @override
+  String get newRequests => 'New requests';
+
+  @override
+  String get todaysReservations => 'Today\'s reservations';
+
+  @override
+  String get avgPerCut => 'Avg / cut';
+
+  @override
+  String get pendingRequests => 'Pending requests';
+
+  @override
+  String get requestAccepted => 'Request accepted';
+
+  @override
+  String get requestDeclined => 'Request declined';
+
+  @override
+  String get bringAFriend => 'Bring a friend';
+
+  @override
+  String bringAFriendOffer(Object amount) {
+    return 'You and a friend each get $amount off';
+  }
+
+  @override
+  String get bringAFriendHow =>
+      'Share your code, book together, then both scan the barber\'s code at the shop.';
+
+  @override
+  String get yourInviteCode => 'Your invite code';
+
+  @override
+  String get shareCode => 'Share code';
+
+  @override
+  String get codeCopied => 'Code copied';
+
+  @override
+  String get haveACode => 'Have a friend\'s code?';
+
+  @override
+  String get enterCode => 'Enter code';
+
+  @override
+  String get joinWithCode => 'Use code';
+
+  @override
+  String get friendJoined => 'Your friend joined';
+
+  @override
+  String get waitingForFriend => 'Waiting for a friend to use your code';
+
+  @override
+  String get scanAtShop => 'Scan at the shop';
+
+  @override
+  String get scanBarberCode => 'Scan the barber\'s code';
+
+  @override
+  String get youScanned => 'You\'ve scanned';
+
+  @override
+  String get friendScannedYet => 'Waiting for your friend to scan';
+
+  @override
+  String get discountApplied => 'Discount applied';
+
+  @override
+  String discountEarned(Object amount) {
+    return 'You each got $amount off';
+  }
+
+  @override
+  String get referralVoided => 'This offer is no longer available';
+
+  @override
+  String get showThisCode => 'Show this to your customers';
+
+  @override
+  String get referralCheckIn => 'Bring-a-friend check-in';
+
+  @override
+  String get qrRefreshes => 'This code refreshes automatically';
+
+  @override
+  String bothMustScan(Object amount) {
+    return 'Both friends scan this code to get $amount off each';
+  }
+
+  @override
+  String get youPay => 'You pay';
+
+  @override
+  String wasPrice(Object amount) {
+    return 'was $amount';
+  }
+
+  @override
+  String get bookForTwo => 'Book for two';
+
+  @override
+  String bookForTwoSub(Object amount) {
+    return 'You and a friend, $amount off each';
+  }
+
+  @override
+  String get yourCut => 'Your cut';
+
+  @override
+  String get friendsCut => 'Friend\'s cut';
+
+  @override
+  String get friendsName => 'Friend\'s name (optional)';
+
+  @override
+  String get friendsNameHint => 'e.g. Karwan';
+
+  @override
+  String doubleSummary(Object total, Object saved) {
+    return '2 cuts · $total · save $saved';
+  }
+
+  @override
+  String confirmDouble(Object total) {
+    return 'Book both · $total';
+  }
+
+  @override
+  String get doubleBooked => 'Booked for two!';
+
+  @override
+  String get doubleBadge => 'DOUBLE';
+
+  @override
+  String get pickTwoServices => 'Pick a service for each of you';
+
+  @override
+  String get friendDeal => 'BRING A FRIEND';
+
+  @override
+  String amountOff(Object amount) {
+    return '$amount OFF';
+  }
+
+  @override
+  String get limitedDeal => 'LIMITED DEAL';
+
+  @override
+  String bookForTwoBanner(Object amount) {
+    return 'Book for two and you each save $amount';
+  }
+
+  @override
+  String appVersion(Object version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get doubleDealLabel => 'BRING-A-FRIEND DEAL';
+
+  @override
+  String get yourCutLabel => 'You';
+
+  @override
+  String get totalForTwo => 'Total for two';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
+  String get replayTour => 'Replay the tour';
+
+  @override
+  String get obCustomer1Title => 'Find your barbershop';
+
+  @override
+  String get obCustomer1Body =>
+      'Search the city or let us pick the nearest shops to you.';
+
+  @override
+  String get obCustomer2Title => 'Book in seconds';
+
+  @override
+  String get obCustomer2Body =>
+      'Pick a service, a barber and a time. The barber confirms it.';
+
+  @override
+  String get obCustomer3Title => 'Bring a friend, both save';
+
+  @override
+  String get obCustomer3Body =>
+      'Book two cuts together at taking-part shops and you each get money off.';
+
+  @override
+  String get obCustomer4Title => 'Never miss a cut';
+
+  @override
+  String get obCustomer4Body =>
+      'Your bookings live in one place, and we remind you before you\'re due.';
+
+  @override
+  String get obBarber1Title => 'Your requests';
+
+  @override
+  String get obBarber1Body =>
+      'New booking requests land here. Accept or decline in one tap.';
+
+  @override
+  String get obBarber2Title => 'Your day at a glance';
+
+  @override
+  String get obBarber2Body =>
+      'See today\'s appointments in order, or switch on auto-approve to confirm them for you.';
+
+  @override
+  String get obBarber3Title => 'Know your business';
+
+  @override
+  String get obBarber3Body =>
+      'Track your cuts, your earnings and the customers who keep coming back.';
 }
