@@ -148,3 +148,11 @@ ThemeData buildTheme() {
     ),
   );
 }
+
+extension SnackBarContext on BuildContext {
+  /// Standard transient error toast — one place for the app's error-snackbar
+  /// look. Callers already null-check `mounted` before using this.
+  void showErrorSnackBar(String message) {
+    ScaffoldMessenger.of(this).showSnackBar(SnackBar(content: Text(message)));
+  }
+}
