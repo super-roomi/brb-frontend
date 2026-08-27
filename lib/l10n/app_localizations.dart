@@ -520,12 +520,6 @@ abstract class AppLocalizations {
   /// **'MY BOOKINGS'**
   String get myBookings;
 
-  /// No description provided for @upcoming.
-  ///
-  /// In en, this message translates to:
-  /// **'Upcoming'**
-  String get upcoming;
-
   /// No description provided for @history.
   ///
   /// In en, this message translates to:

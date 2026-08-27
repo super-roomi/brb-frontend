@@ -242,9 +242,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myBookings => 'حجوزاتي';
 
   @override
-  String get upcoming => 'القادمة';
-
-  @override
   String get history => 'السابقة';
 
   @override

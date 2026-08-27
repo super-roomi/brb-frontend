@@ -86,7 +86,6 @@
   "@withBarber": { "placeholders": { "name": {} } },
 
   "myBookings": "حجوزاتي",
-  "upcoming": "القادمة",
   "history": "السابقة",
   "noUpcoming": "لا مواعيد قادمة.\nاعثر على محل واحجز حلاقتك القادمة.",
   "noHistory": "لا مواعيد سابقة بعد.",

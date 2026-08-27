@@ -246,9 +246,6 @@ class AppLocalizationsCkb extends AppLocalizations {
   String get myBookings => 'حیجزەکانم';
 
   @override
-  String get upcoming => 'داهاتوو';
-
-  @override
   String get history => 'پێشوو';
 
   @override

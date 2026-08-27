@@ -135,6 +135,14 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const QuickBookScreen()),
           ),
+          // The theme sizes primary buttons full-width (Size.fromHeight), which
+          // is right for a screen's main action but heavy for an empty-state
+          // nudge. Shrink-wrap this one, keeping 48dp of height for the tap
+          // target; the theme is left alone so every other button is unchanged.
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+          ),
           icon: const Icon(Icons.bolt, size: 20),
           label: Text(l.quickBook),
         ),

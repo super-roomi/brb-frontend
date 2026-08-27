@@ -244,9 +244,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myBookings => 'MY BOOKINGS';
 
   @override
-  String get upcoming => 'Upcoming';
-
-  @override
   String get history => 'History';
 
   @override

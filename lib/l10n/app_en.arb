@@ -86,7 +86,6 @@
   "@withBarber": { "placeholders": { "name": {} } },
 
   "myBookings": "MY BOOKINGS",
-  "upcoming": "Upcoming",
   "history": "History",
   "noUpcoming": "No upcoming appointments.\nFind a barbershop and book your next cut.",
   "noHistory": "No past appointments yet.",
