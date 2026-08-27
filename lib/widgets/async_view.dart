@@ -21,6 +21,17 @@ class AsyncView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Stale-while-revalidate: once a load has succeeded, keep showing that data
+    // while the next request is in flight. FutureBuilder carries the previous
+    // snapshot's data across a future swap, so a background refresh no longer
+    // blanks the page to a spinner — only a genuine first load (nothing cached
+    // yet) does. This is what stops the content "loading every single time"
+    // when a tab is reopened.
+    if (snapshot.hasData) {
+      final cached = snapshot.data as T;
+      if (isEmpty?.call(cached) ?? false) return _empty(context);
+      return builder(cached);
+    }
     if (snapshot.connectionState == ConnectionState.waiting) {
       // RepaintBoundary keeps the spinner's per-frame repaints from dirtying
       // the surrounding page while it animates.
@@ -55,8 +66,11 @@ class AsyncView<T> extends StatelessWidget {
       );
     }
     final data = snapshot.data as T;
-    if (isEmpty?.call(data) ?? false) {
-      return Center(
+    if (isEmpty?.call(data) ?? false) return _empty(context);
+    return builder(data);
+  }
+
+  Widget _empty(BuildContext context) => Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Text(
@@ -66,7 +80,4 @@ class AsyncView<T> extends StatelessWidget {
           ),
         ),
       );
-    }
-    return builder(data);
-  }
 }

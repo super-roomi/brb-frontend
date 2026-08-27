@@ -17,8 +17,18 @@ class Shell extends StatefulWidget {
   State<Shell> createState() => _ShellState();
 }
 
-class _ShellState extends State<Shell> {
+class _ShellState extends State<Shell> with SingleTickerProviderStateMixin {
   int _index = 0;
+
+  // Drives a short fade-in of the newly selected tab. IndexedStack swaps its
+  // child instantly, so this softens the cut without any cross-fade machinery
+  // (and without rebuilding the tabs, which would lose their state). Starts
+  // settled at 1 so the first frame isn't animated in.
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 180),
+    value: 1,
+  );
 
   @override
   void initState() {
@@ -32,11 +42,21 @@ class _ShellState extends State<Shell> {
     );
   }
 
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
+
   void _onSelect(int i) {
+    // Re-tapping the current tab shouldn't flash it.
+    if (i != _index) _fade.forward(from: 0);
     setState(() => _index = i);
-    // Reload bookings whenever the user opens that tab, so a booking made
+    // Refresh bookings whenever the user opens that tab, so a booking made
     // moments ago is already there — and clear the golden dot now that the
-    // user is looking at the up-to-date list.
+    // user is looking at the up-to-date list. The list keeps showing its
+    // previous contents while this refresh runs (see AsyncView), so this is a
+    // silent update rather than a spinner.
     if (i == 1) {
       notifyBookingsChanged();
       clearBookingsBadge();
@@ -46,9 +66,12 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final body = _LazyIndexedStack(
-      index: _index,
-      children: const [HomeScreen(), MyBookingsScreen(), ProfileScreen()],
+    final body = FadeTransition(
+      opacity: CurvedAnimation(parent: _fade, curve: Curves.easeOut),
+      child: _LazyIndexedStack(
+        index: _index,
+        children: const [HomeScreen(), MyBookingsScreen(), ProfileScreen()],
+      ),
     );
     // LayoutBuilder (not MediaQuery.size) so only the shell relayouts on
     // rotation/resize. Wide windows get a side NavigationRail — the M3

@@ -19,11 +19,8 @@ class MyBookingsScreen extends StatefulWidget {
   State<MyBookingsScreen> createState() => _MyBookingsScreenState();
 }
 
-class _MyBookingsScreenState extends State<MyBookingsScreen>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 2, vsync: this);
+class _MyBookingsScreenState extends State<MyBookingsScreen> {
   late Future<List<Reservation>> _upcoming = Repository.instance.myReservations('upcoming');
-  late Future<List<Reservation>> _past = Repository.instance.myReservations('past');
   int _unread = 0;
 
   @override
@@ -36,7 +33,6 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
   @override
   void dispose() {
     bookingsRefresh.removeListener(_reload);
-    _tabs.dispose();
     super.dispose();
   }
 
@@ -49,10 +45,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
 
   void _reload() {
     if (!mounted) return;
-    setState(() {
-      _upcoming = Repository.instance.myReservations('upcoming');
-      _past = Repository.instance.myReservations('past');
-    });
+    // Only the upcoming list lives here now; history is fetched by its own
+    // screen when opened, so reopening this tab is one request, not two.
+    setState(() => _upcoming = Repository.instance.myReservations('upcoming'));
     _loadUnread();
   }
 
@@ -99,6 +94,16 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
       appBar: AppBar(
         title: Text(l.myBookings),
         actions: [
+          // History is a quiet second-tier action: most people are here for
+          // what's next, not what's past, so it sits in the bar instead of
+          // taking half the screen as a tab.
+          IconButton(
+            tooltip: l.history,
+            icon: const Icon(Icons.history),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const BookingHistoryScreen()),
+            ),
+          ),
           IconButton(
             tooltip: l.notifications,
             icon: Badge(
@@ -115,27 +120,45 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
             },
           ),
         ],
-        bottom: TabBar(
-          controller: _tabs,
-          tabs: [Tab(text: l.upcoming), Tab(text: l.history)],
-        ),
       ),
-      body: TabBarView(
-        controller: _tabs,
-        children: [
-          _BookingList(
-            future: _upcoming,
-            emptyMessage: l.noUpcoming,
-            onReload: _reload,
-            onCancel: _cancel,
-          ),
-          _BookingList(
-            future: _past,
-            emptyMessage: l.noHistory,
-            onReload: _reload,
-            onCancel: null,
-          ),
-        ],
+      body: _BookingList(
+        future: _upcoming,
+        emptyMessage: l.noUpcoming,
+        onReload: _reload,
+        onCancel: _cancel,
+      ),
+    );
+  }
+}
+
+/// Past bookings, opened from the Bookings tab's history action. Read-only —
+/// a completed or cancelled booking has nothing left to cancel — and it fetches
+/// its own list on open so the main tab doesn't pay for data it isn't showing.
+class BookingHistoryScreen extends StatefulWidget {
+  const BookingHistoryScreen({super.key});
+
+  @override
+  State<BookingHistoryScreen> createState() => _BookingHistoryScreenState();
+}
+
+class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
+  late Future<List<Reservation>> _past = Repository.instance.myReservations('past');
+
+  void _reload() {
+    if (!mounted) return;
+    setState(() => _past = Repository.instance.myReservations('past'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l.history)),
+      body: _BookingList(
+        future: _past,
+        emptyMessage: l.noHistory,
+        onReload: _reload,
+        onCancel: null,
       ),
     );
   }
