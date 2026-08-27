@@ -47,6 +47,61 @@ void main() {
     });
   });
 
+  group('empty-state call to action', () {
+    testWidgets('renders under the message and is tappable', (tester) async {
+      var tapped = 0;
+      await tester.pumpWidget(_wrap(AsyncView<List<String>>(
+        snapshot: const AsyncSnapshot<List<String>>.withData(
+          ConnectionState.done,
+          <String>[],
+        ),
+        isEmpty: (d) => d.isEmpty,
+        emptyMessage: 'No upcoming appointments.',
+        emptyAction: FilledButton(
+          onPressed: () => tapped++,
+          child: const Text('Quick booking'),
+        ),
+        builder: (data) => Text(data.join()),
+      )));
+
+      expect(find.text('No upcoming appointments.'), findsOneWidget);
+      await tester.tap(find.text('Quick booking'));
+      expect(tapped, 1);
+    });
+
+    testWidgets('omitted leaves the empty state message-only', (tester) async {
+      await tester.pumpWidget(_wrap(AsyncView<List<String>>(
+        snapshot: const AsyncSnapshot<List<String>>.withData(
+          ConnectionState.done,
+          <String>[],
+        ),
+        isEmpty: (d) => d.isEmpty,
+        emptyMessage: 'No past appointments yet.',
+        builder: (data) => Text(data.join()),
+      )));
+      expect(find.text('No past appointments yet.'), findsOneWidget);
+      expect(find.byType(FilledButton), findsNothing);
+    });
+
+    testWidgets('does not appear when there is data', (tester) async {
+      await tester.pumpWidget(_wrap(AsyncView<List<String>>(
+        snapshot: const AsyncSnapshot<List<String>>.withData(
+          ConnectionState.done,
+          ['booking-1'],
+        ),
+        isEmpty: (d) => d.isEmpty,
+        emptyMessage: 'No upcoming appointments.',
+        emptyAction: FilledButton(
+          onPressed: () {},
+          child: const Text('Quick booking'),
+        ),
+        builder: (data) => Text(data.join()),
+      )));
+      expect(find.text('booking-1'), findsOneWidget);
+      expect(find.text('Quick booking'), findsNothing);
+    });
+  });
+
   // The stale-while-revalidate behaviour above only helps if FutureBuilder
   // actually carries the old data across a future swap. It does (it transitions
   // the existing snapshot to `waiting` rather than clearing it) — assert that

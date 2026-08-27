@@ -11,6 +11,7 @@ import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/booking_status.dart';
 import 'notifications_screen.dart';
+import 'quick_book_screen.dart';
 
 class MyBookingsScreen extends StatefulWidget {
   const MyBookingsScreen({super.key});
@@ -126,6 +127,17 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
         emptyMessage: l.noUpcoming,
         onReload: _reload,
         onCancel: _cancel,
+        // Nothing booked yet: offer the express flow rather than leaving the
+        // user to find their own way back to Home. Booking from there fires
+        // notifyBookingsChanged(), which this screen already listens for, so
+        // the new booking lands in this list on return.
+        emptyAction: FilledButton.icon(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const QuickBookScreen()),
+          ),
+          icon: const Icon(Icons.bolt, size: 20),
+          label: Text(l.quickBook),
+        ),
       ),
     );
   }
@@ -170,11 +182,16 @@ class _BookingList extends StatelessWidget {
   final VoidCallback onReload;
   final Future<void> Function(Reservation)? onCancel;
 
+  /// Shown under the empty message — the upcoming list offers a way to book;
+  /// history has nothing to act on, so it passes null.
+  final Widget? emptyAction;
+
   const _BookingList({
     required this.future,
     required this.emptyMessage,
     required this.onReload,
     required this.onCancel,
+    this.emptyAction,
   });
 
   @override
@@ -188,6 +205,7 @@ class _BookingList extends StatelessWidget {
           onRetry: onReload,
           isEmpty: (r) => r.isEmpty,
           emptyMessage: emptyMessage,
+          emptyAction: emptyAction,
           builder: (reservations) {
             // A "book for two" double is two reservations sharing a groupId.
             // Collapse them into a single card so the customer sees one deal

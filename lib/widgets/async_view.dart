@@ -10,6 +10,11 @@ class AsyncView<T> extends StatelessWidget {
   final String emptyMessage;
   final bool Function(T data)? isEmpty;
 
+  /// Optional call to action shown under [emptyMessage] — the way out of an
+  /// empty screen (e.g. "book your first cut"). Omitted, the empty state stays
+  /// message-only.
+  final Widget? emptyAction;
+
   const AsyncView({
     super.key,
     required this.snapshot,
@@ -17,6 +22,7 @@ class AsyncView<T> extends StatelessWidget {
     this.onRetry,
     this.emptyMessage = 'Nothing here yet.',
     this.isEmpty,
+    this.emptyAction,
   });
 
   @override
@@ -73,10 +79,19 @@ class AsyncView<T> extends StatelessWidget {
   Widget _empty(BuildContext context) => Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
-          child: Text(
-            emptyMessage,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                emptyMessage,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              if (emptyAction != null) ...[
+                const SizedBox(height: 24),
+                emptyAction!,
+              ],
+            ],
           ),
         ),
       );
