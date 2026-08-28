@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../api/api_client.dart';
 import '../api/models.dart';
@@ -6,10 +7,12 @@ import '../api/repository.dart';
 import '../format.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n_helpers.dart';
+import '../state/auth_controller.dart';
 import '../state/refresh.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/booking_status.dart';
+import '../widgets/sign_in_gate.dart';
 import 'notifications_screen.dart';
 import 'quick_book_screen.dart';
 
@@ -37,7 +40,10 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
     super.dispose();
   }
 
+  bool get _isGuest => context.read<AuthController>().isGuest;
+
   Future<void> _loadUnread() async {
+    if (_isGuest) return;
     try {
       final n = await Repository.instance.notifications();
       if (mounted) setState(() => _unread = n.unread);
@@ -45,7 +51,11 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
   }
 
   void _reload() {
-    if (!mounted) return;
+    // Every refresh trigger funnels through here — the bookingsRefresh
+    // listener, the Bookings tab tap, returning from notifications — so this is
+    // the single place that has to stop a guest firing an authenticated request
+    // it would only get a 401 for.
+    if (!mounted || _isGuest) return;
     // Only the upcoming list lives here now; history is fetched by its own
     // screen when opened, so reopening this tab is one request, not two.
     setState(() => _upcoming = Repository.instance.myReservations('upcoming'));
@@ -91,6 +101,16 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    // Watched, not read: signing in from the prompt rebuilds straight into the
+    // real list. Returning before `_upcoming` is touched also means the (late)
+    // future is never created for a guest, so no request is fired at all.
+    final isGuest = context.watch<AuthController>().isGuest;
+    if (isGuest) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l.myBookings)),
+        body: SignInPrompt(message: l.signInForBookings),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(l.myBookings),

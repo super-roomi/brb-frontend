@@ -62,6 +62,22 @@ class AppLocalizationsCkb extends AppLocalizations {
       'نەتوانرا پەیوەندی بە ڕاژە بکرێت. پەیوەندیەکەت بپشکنە.';
 
   @override
+  String get browseWithoutAccount => 'تەنها سەیرکردن';
+
+  @override
+  String get signInRequiredBody =>
+      'هەژمارێک دروست بکە یان بچۆ ژوورەوە بۆ حیجزکردن، نووسینی هەڵسەنگاندن، و شوێنکەوتنی سەردانەکانت.';
+
+  @override
+  String get signInAction => 'چوونەژوورەوە';
+
+  @override
+  String get signInForBookings => 'بچۆ ژوورەوە بۆ بینینی حیجزەکانت.';
+
+  @override
+  String get signInForProfile => 'بچۆ ژوورەوە بۆ ڕێکخستنی هەژمارەکەت.';
+
+  @override
   String get errSlotTaken => 'ئەم کاتە هەر ئێستا گیرا. کاتێکی تر هەڵبژێرە.';
 
   @override

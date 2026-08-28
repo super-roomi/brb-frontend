@@ -61,6 +61,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get serverUnreachable => 'تعذّر الوصول إلى الخادم. تحقق من اتصالك.';
 
   @override
+  String get browseWithoutAccount => 'أتصفح فقط';
+
+  @override
+  String get signInRequiredBody =>
+      'أنشئ حساباً أو سجّل الدخول لحجز المواعيد وكتابة التقييمات ومتابعة زياراتك.';
+
+  @override
+  String get signInAction => 'تسجيل الدخول';
+
+  @override
+  String get signInForBookings => 'سجّل الدخول لعرض حجوزاتك.';
+
+  @override
+  String get signInForProfile => 'سجّل الدخول لإدارة حسابك.';
+
+  @override
   String get errSlotTaken => 'هذا الوقت حُجز للتو. اختر موعداً آخر.';
 
   @override

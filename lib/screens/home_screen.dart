@@ -12,6 +12,7 @@ import '../state/home_greeting.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/shop_card.dart';
+import '../widgets/sign_in_gate.dart';
 import 'quick_book_screen.dart';
 import 'shop_detail_screen.dart';
 
@@ -141,9 +142,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     // everything preselected. The gold accent marks it as a
                     // booking action (see theme notes).
                     _QuickBookBanner(
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const QuickBookScreen()),
-                      ),
+                      onTap: () =>
+                          pushGated(context, (_) => const QuickBookScreen()),
                     ),
                     const SizedBox(height: 8),
                   ],

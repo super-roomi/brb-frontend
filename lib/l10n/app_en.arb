@@ -20,6 +20,12 @@
   "googleSignInHelp": "We only use your Google account to sign you in.",
   "serverUnreachable": "Could not reach the server. Check your connection.",
 
+  "browseWithoutAccount": "Just looking around",
+  "signInRequiredBody": "Create an account or sign in to book appointments, leave reviews, and keep track of your visits.",
+  "signInAction": "SIGN IN",
+  "signInForBookings": "Sign in to see your bookings.",
+  "signInForProfile": "Sign in to manage your account.",
+
   "errSlotTaken": "That time was just taken. Pick another slot.",
   "errOutsideHours": "That time is outside opening hours.",
   "errBookingNotLive": "This booking can no longer earn a referral discount.",

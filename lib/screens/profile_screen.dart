@@ -14,6 +14,7 @@ import '../state/onboarding.dart';
 import 'onboarding_tours.dart';
 import '../theme.dart';
 import '../widgets/language_picker.dart';
+import '../widgets/sign_in_gate.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -23,6 +24,31 @@ class ProfileScreen extends StatelessWidget {
     final auth = context.watch<AuthController>();
     final text = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
+
+    // A guest has no account to show, but this is still the only settings
+    // surface — keep the language picker reachable (it isn't personal data, and
+    // otherwise the choice would be stranded on the login screen) and offer
+    // sign-in for everything else.
+    if (auth.isGuest) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l.profileTitle)),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+          children: [
+            _sectionLabel(context, l.language),
+            _card(children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: LanguagePicker(),
+              ),
+            ]),
+            const SizedBox(height: 32),
+            SignInPrompt(message: l.signInForProfile),
+          ],
+        ),
+      );
+    }
+
     final user = auth.user;
     final initial = (user?.name?.trim().isNotEmpty ?? false)
         ? user!.name!.trim()[0].toUpperCase()

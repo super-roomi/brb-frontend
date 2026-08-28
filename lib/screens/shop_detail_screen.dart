@@ -12,6 +12,7 @@ import '../widgets/async_view.dart';
 import '../widgets/rating_stars.dart';
 import '../widgets/shop_image.dart';
 import '../widgets/shop_map.dart';
+import '../widgets/sign_in_gate.dart';
 import 'booking_screen.dart';
 import 'double_booking_screen.dart';
 import 'review_screen.dart';
@@ -211,6 +212,11 @@ class _ShopDetailBody extends StatelessWidget {
                           Text(l.reviewsLabel, style: text.labelSmall),
                           TextButton(
                             onPressed: () async {
+                              // Reviewing writes as the signed-in user, so a
+                              // guest is asked to sign in first. This one can't
+                              // use pushGated: it needs the route's result.
+                              if (!await ensureSignedIn(context)) return;
+                              if (!context.mounted) return;
                               final submitted = await Navigator.of(context).push<bool>(
                                 MaterialPageRoute(
                                   builder: (_) => ReviewScreen(shop: shop),
@@ -449,9 +455,7 @@ class BookNowBar extends StatelessWidget {
           FilledButton.icon(
             onPressed: () {
               HapticFeedback.lightImpact();
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => BookingScreen(shop: shop)),
-              );
+              pushGated(context, (_) => BookingScreen(shop: shop));
             },
             style: FilledButton.styleFrom(
               backgroundColor: Palette.gold,
@@ -485,9 +489,7 @@ class _DoubleDealBanner extends StatelessWidget {
       child: InkWell(
         onTap: () {
           HapticFeedback.lightImpact();
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => DoubleBookingScreen(shop: shop)),
-          );
+          pushGated(context, (_) => DoubleBookingScreen(shop: shop));
         },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),

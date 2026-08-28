@@ -196,6 +196,36 @@ abstract class AppLocalizations {
   /// **'Could not reach the server. Check your connection.'**
   String get serverUnreachable;
 
+  /// No description provided for @browseWithoutAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Just looking around'**
+  String get browseWithoutAccount;
+
+  /// No description provided for @signInRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account or sign in to book appointments, leave reviews, and keep track of your visits.'**
+  String get signInRequiredBody;
+
+  /// No description provided for @signInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'SIGN IN'**
+  String get signInAction;
+
+  /// No description provided for @signInForBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to see your bookings.'**
+  String get signInForBookings;
+
+  /// No description provided for @signInForProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to manage your account.'**
+  String get signInForProfile;
+
   /// No description provided for @errSlotTaken.
   ///
   /// In en, this message translates to:

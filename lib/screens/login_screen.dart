@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../api/api_client.dart';
+import '../api/models.dart';
 import '../api/repository.dart';
 import '../config.dart';
 import '../l10n/app_localizations.dart';
@@ -26,6 +27,19 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _busy = false;
   String? _error;
   bool _googleInitialized = false;
+
+  /// True when this screen was pushed as a gate over a guest's session (see
+  /// ensureSignedIn) rather than being the app's root while signed out. It
+  /// changes two things: signing in pops back to whatever the guest was doing,
+  /// and "just looking" is hidden — they're already browsing.
+  bool get _isGate => Navigator.of(context).canPop();
+
+  void _completeSignIn(UserProfile profile) {
+    context.read<AuthController>().signedIn(profile);
+    // AuthGate renders Shell either way, so its state survives; popping simply
+    // uncovers the page the guest was on before the gate appeared.
+    if (_isGate) Navigator.of(context).pop();
+  }
 
   Future<void> _signInWithGoogle() async {
     setState(() {
@@ -47,7 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
       final result = await Repository.instance.loginWithGoogle(idToken);
       if (!mounted) return;
-      context.read<AuthController>().signedIn(result.user);
+      _completeSignIn(result.user);
     } on GoogleSignInException catch (e) {
       if (!mounted) return;
       // Backing out of the account picker isn't an error.
@@ -95,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
         fullName: fullName.isEmpty ? null : fullName,
       );
       if (!mounted) return;
-      context.read<AuthController>().signedIn(result.user);
+      _completeSignIn(result.user);
     } on SignInWithAppleAuthorizationException catch (e) {
       if (!mounted) return;
       // Backing out of the Apple sheet isn't an error.
@@ -121,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final result = await Repository.instance.testLogin();
       if (!mounted) return;
-      context.read<AuthController>().signedIn(result.user);
+      _completeSignIn(result.user);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = localizedError(AppLocalizations.of(context), e));
     } catch (_) {
@@ -138,11 +152,26 @@ class _LoginScreenState extends State<LoginScreen> {
     final text = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
     return Scaffold(
+      // As a gate this sits over the guest's session, so it needs a visible way
+      // out — without one, changing your mind depends on knowing the iOS
+      // edge-swipe. As the root login screen there is nothing to go back to, so
+      // no bar is shown at all.
+      appBar: _isGate
+          ? AppBar(
+              backgroundColor: Colors.transparent,
+              surfaceTintColor: Colors.transparent,
+              leading: IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: l.actionCancel,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            )
+          : null,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           children: [
-            const SizedBox(height: 72),
+            SizedBox(height: _isGate ? 16 : 72),
             Text(
               l.appName.toUpperCase(),
               textAlign: TextAlign.center,
@@ -209,6 +238,19 @@ class _LoginScreenState extends State<LoginScreen> {
               textAlign: TextAlign.center,
               style: text.bodySmall,
             ),
+            // Let people see the shops before asking for an account. Hidden
+            // when this screen is the gate — a guest is already browsing.
+            if (!_isGate) ...[
+              const SizedBox(height: 8),
+              Center(
+                child: TextButton(
+                  onPressed: _busy
+                      ? null
+                      : () => context.read<AuthController>().browseAsGuest(),
+                  child: Text(l.browseWithoutAccount),
+                ),
+              ),
+            ],
           ],
         ),
       ),

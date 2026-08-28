@@ -16,6 +16,18 @@ class AuthController extends ChangeNotifier {
   BarberProfile? barber;
   bool get isBarber => barber != null;
 
+  // The user chose to look around without an account. Browsing the catalogue is
+  // public on the server too (shop list, search, shop detail, nearby), so a
+  // guest sees real content; anything that writes or is personal — booking,
+  // reviewing, the Bookings and Profile tabs — asks them to sign in first.
+  bool _browsing = false;
+  bool get isGuest => status == AuthStatus.signedOut && _browsing;
+
+  void browseAsGuest() {
+    _browsing = true;
+    notifyListeners();
+  }
+
   AuthController() {
     ApiClient.instance.onSessionExpired = _handleSessionExpired;
     _restore();
@@ -61,6 +73,7 @@ class AuthController extends ChangeNotifier {
 
   void signedIn(UserProfile profile) {
     user = profile;
+    _browsing = false;
     status = AuthStatus.signedIn;
     notifyListeners();
     PushService.instance.start();
@@ -82,6 +95,9 @@ class AuthController extends ChangeNotifier {
     await _repo.logout();
     user = null;
     barber = null;
+    // Signing out is deliberate, so land on the login screen rather than
+    // silently dropping the user into guest browsing.
+    _browsing = false;
     status = AuthStatus.signedOut;
     notifyListeners();
   }
@@ -94,6 +110,7 @@ class AuthController extends ChangeNotifier {
     await _repo.deleteAccount();
     user = null;
     barber = null;
+    _browsing = false;
     status = AuthStatus.signedOut;
     notifyListeners();
   }

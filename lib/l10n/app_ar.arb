@@ -20,6 +20,12 @@
   "googleSignInHelp": "نستخدم حساب Google الخاص بك لتسجيل الدخول فقط.",
   "serverUnreachable": "تعذّر الوصول إلى الخادم. تحقق من اتصالك.",
 
+  "browseWithoutAccount": "أتصفح فقط",
+  "signInRequiredBody": "أنشئ حساباً أو سجّل الدخول لحجز المواعيد وكتابة التقييمات ومتابعة زياراتك.",
+  "signInAction": "تسجيل الدخول",
+  "signInForBookings": "سجّل الدخول لعرض حجوزاتك.",
+  "signInForProfile": "سجّل الدخول لإدارة حسابك.",
+
   "errSlotTaken": "هذا الوقت حُجز للتو. اختر موعداً آخر.",
   "errOutsideHours": "هذا الوقت خارج ساعات العمل.",
   "errBookingNotLive": "لم يعد بإمكان هذا الحجز الحصول على خصم الإحالة.",

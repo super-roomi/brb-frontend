@@ -109,14 +109,18 @@ class AuthGate extends StatelessWidget {
     // Listen to just the fields that pick the root screen. nameChosen is one of
     // them: a first-login user sets their name once, and flipping the flag
     // advances the gate from the name screen into the app.
-    final (status, isBarber, nameChosen) =
-        context.select<AuthController, (AuthStatus, bool, bool)>(
-      (a) => (a.status, a.isBarber, a.user?.nameChosen ?? true),
+    final (status, isBarber, nameChosen, isGuest) =
+        context.select<AuthController, (AuthStatus, bool, bool, bool)>(
+      (a) => (a.status, a.isBarber, a.user?.nameChosen ?? true, a.isGuest),
     );
     return switch (status) {
       AuthStatus.restoring => const Scaffold(
           body: Center(child: CircularProgressIndicator()),
         ),
+      // Guests browse the same Shell as signed-in customers — the catalogue is
+      // public. Rendering the identical widget here means signing in later
+      // preserves the Shell's state instead of rebuilding the app under them.
+      AuthStatus.signedOut when isGuest => const Shell(),
       AuthStatus.signedOut => const LoginScreen(),
       // First login: choose a display name once before entering the app.
       AuthStatus.signedIn when !nameChosen => const NameEntryScreen(),

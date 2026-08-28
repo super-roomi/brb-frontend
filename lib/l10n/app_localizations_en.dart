@@ -60,6 +60,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not reach the server. Check your connection.';
 
   @override
+  String get browseWithoutAccount => 'Just looking around';
+
+  @override
+  String get signInRequiredBody =>
+      'Create an account or sign in to book appointments, leave reviews, and keep track of your visits.';
+
+  @override
+  String get signInAction => 'SIGN IN';
+
+  @override
+  String get signInForBookings => 'Sign in to see your bookings.';
+
+  @override
+  String get signInForProfile => 'Sign in to manage your account.';
+
+  @override
   String get errSlotTaken => 'That time was just taken. Pick another slot.';
 
   @override
